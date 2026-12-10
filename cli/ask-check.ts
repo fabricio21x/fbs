@@ -50,7 +50,7 @@ export function askCheck(raw: string): string | null {
     const need = contextNeed(input.tool_input);
     if (need === null) return null;
     if (messageHasText(readFileSync(input.transcript_path, "utf8"), input.tool_use_id) !== false) return null;
-    return `${need}, but this message wrote nothing in the chat before the call (thinking isn't shown as a message). Write what the user needs to answer as formatted text in the message that makes the call, after any other tool call, then ask again; if you showed it earlier in this turn, show it again here, shortened if it was long.`;
+    return `${need}, but this message wrote nothing in the chat before the call (thinking isn't shown as a message). Write what the user needs to answer as formatted text in the message that makes the call, after any other tool call, then ask again; if you showed it earlier in this turn, show it again here, shortened if it was long. Text written after a tool result shows like any other, so the retry goes through once this message has a text block. Don't switch to plain text.`;
   } catch {
     return null;
   }

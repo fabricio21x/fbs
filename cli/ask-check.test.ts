@@ -79,6 +79,12 @@ describe("askCheck", () => {
     expect(askCheck(hookInput([thinking("m1"), call("m1", "t1")].join("\n"), question("Confirm")))).toContain("wrote nothing in the chat");
   });
 
+  test("the denial tells the agent to retry with text, not to switch to plain text", () => {
+    const reason = askCheck(hookInput([result("t0"), thinking("m1"), call("m1", "t1")].join("\n"), question("Assuming")));
+    expect(reason).toContain("after a tool result shows like any other");
+    expect(reason).toContain("Don't switch to plain text");
+  });
+
   test("allows it once the message wrote the list", () => {
     expect(askCheck(hookInput([text("m1", "**Decisions:** …"), call("m1", "t1")].join("\n"), question("Confirm")))).toBeNull();
   });
