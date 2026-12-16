@@ -88,9 +88,9 @@ Write one final message with all of this, in order:
 4. **Judge's summary:** `**Judge's summary:** <the verdict's summary>`, then every open question it names, one `- Open question: <question>` line each. Never drop them: they are decisions the user still owes.
 5. **Uniform verdict**, only when `uniform` is true: `**Uniform verdict:** the judge <accepted|rejected> every finding.` A uniform verdict is a warning sign; say so in the same line.
 6. **Disagreement**, only when you think a decision is wrong because the code or the context contradicts it: one `I disagree: <id>, <reason>` line each. The table still shows the judge's decision.
-7. **Question**, standalone only, as `fbs:grilling`'s go-ahead question (plain chat text without the question UI), then end your turn:
-   - with a verdict: end with `Apply the accepted changes to <document path>?`;
-   - without one: end with `Rerun only the judge on these findings?`
+7. **Question**, standalone only, as `fbs:grilling`'s go-ahead question (the question UI when available), then end your turn. Without the tool, end the message with the question in plain text:
+   - with a verdict: `Apply the accepted changes to <document path>?`;
+   - without one: `Rerun only the judge on these findings?`
 
 ### Called from another stage
 

@@ -24,7 +24,7 @@ When `docs.store` or `docs.publish` is unset, gather the evidence first:
 - origin's owner (`git remote get-url origin`: `acme-co` in `git@github.com:acme-co/app.git`);
 - the documentation tools this session has: `ToolSearch` for "notion create page", "confluence page" and "google docs document". Count a tool only when it can create and update pages.
 
-Then ask once, in plain words, each with a recommendation (plan puts these in its first round, next to the tracker question):
+Then ask once, with the question UI when available (`fbs:grilling`'s rules), each with a recommendation (plan puts these in its first round, next to the tracker question):
 
 - **Store** (when unset): are the feature's documents shared in the repo (committed with the code, reviewers see them in the PR) or kept on this machine only? Recommend what the repo does today: local when git ignores the folder, shared when documents are committed.
 - **Publish** (when unset): should they also go to a documentation tool, which one, and under which page, space or folder (a link)? List only the tools found. With none, don't ask and save nothing: unset already reads as none everywhere, and plan asks again once a tool is connected. Say in one line that nothing is mirrored for now.
