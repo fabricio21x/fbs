@@ -29,6 +29,10 @@ For every finding, in every seat's list, decide `accepted: true` or `false` with
 
 Security findings on payments, auth, permissions or personal data are never rejected for being costly or for the user count being small. Proportion still applies to how they are fixed: prefer the smallest change that closes the hole.
 
+## A rerun
+
+When you are also given an earlier review's outcome and what changed since, the document was reviewed before. A finding that repeats an earlier one on a section the change didn't touch keeps the earlier decision, with the reason `carried over from <earlier id>: <earlier reason>`, and produces no change: it was applied already. Decide every other finding, new ones and those on changed sections, with the checks above. `uniform` counts only the findings you decided this time.
+
 ## Changes
 
 `changes` lists the edits to make to the document, one per line, each naming its finding ids: `<the change> (<id>, <id>)`. Accepted findings produce changes; a finding rejected under check 6 produces only its `Risks:` line; other rejections produce none. Write each as an instruction someone can apply without rereading the findings.

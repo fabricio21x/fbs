@@ -108,12 +108,12 @@ Settle every other point yourself and list it under **Assuming**. When nothing q
 
 ## 8. Gulag
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/gulag/SKILL.md` (if unexpanded: `<plugin root>/skills/gulag/SKILL.md`) with the Read tool, never the Skill tool, and follow it as its calling skill. Give it the document path (`<dir>/design.md`; Mid: `<dir>/spec.md`), the expanded plugin root, and the review model when the user asked for one (for example Fable). Wait for it to hand back.
+Read `${CLAUDE_PLUGIN_ROOT}/skills/gulag/SKILL.md` (if unexpanded: `<plugin root>/skills/gulag/SKILL.md`) with the Read tool, never the Skill tool, and follow it as its calling skill. Give it the document path (`<dir>/design.md`; Mid: `<dir>/spec.md`), the expanded plugin root, and the review model when the user asked for one (for example Fable). When `Gulag outcome` is already filled (a revision, or a rerun after a `Stale:` line), it's a rerun: also give it that outcome and what changed since (the `Stale:` lines, or the parts this revision touched). Wait for it to hand back.
 
 - Apply every line of the judge's changes to the document (a `Risks:` line goes into Risks), and nothing else.
-- Log each rejected finding: `- <YYYY-MM-DD>: Rejected <id>: <claim>. Why: <judge's reason>.`, ending `Principle: <name>` when the finding named one.
+- Log each rejected finding (on a rerun, only those decided this time): `- <YYYY-MM-DD>: Rejected <id>: <claim>. Why: <judge's reason>.`, ending `Principle: <name>` when the finding named one.
 - Add each of the judge's open questions to the open questions.
-- Fill the template's `Gulag outcome` section without repeating its heading: the panel line, then one line per finding (`<id> (<severity>): accepted|rejected|undecided, <reason>`), then the changes applied.
+- Fill the template's `Gulag outcome` section without repeating its heading: the panel line, then one line per finding (`<id> (<severity>): accepted|rejected|undecided, <reason>`), then the changes applied. On a rerun, replace the old outcome: carried-over findings keep their line, marked `(carried over)`, and the `Stale:` lines go.
 - If the panel didn't run, a seat is missing or the verdict is `null`, write that in `Gulag outcome` exactly as the gulag reported it, tell the user, offer to rerun, and end your turn. Go on to step 9 only after a rerun, or after the user explicitly says to go ahead without one; write that go-ahead into `Gulag outcome`. Never stand in for the panel.
 
 ## 9. Gate and approval
@@ -133,7 +133,7 @@ Run `fbs status gate <slug> design` (Mid: `spec`), and handle what `gate` or `ap
 
 Never flip `[ ]` to `[x]`, or delete a question, without the user's answer.
 
-- **An answer that changes a decision:** update the design, add a `Stale:` line to `Gulag outcome` naming what changed after the review, and offer to rerun the gulag.
+- **An answer that changes a decision:** update the design, add a `Stale:` line to `Gulag outcome` naming what changed after the review, and offer to rerun the gulag on what changed (step 8).
 - **An answer that contradicts the spec** (Big): it's a scope change. Run the change path for it, then come back here.
 
 Once the gate prints `ok`:

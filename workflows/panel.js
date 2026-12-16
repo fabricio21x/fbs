@@ -51,8 +51,14 @@ const VERDICT = {
   },
 }
 
-if (!args || typeof args.doc !== 'string' || !Array.isArray(args.seats) || args.seats.length === 0) {
-  throw new Error('panel needs args = { doc: string, inputs: string[], seats: string[], model?: string }')
+if (
+  !args ||
+  typeof args.doc !== 'string' ||
+  !Array.isArray(args.seats) ||
+  args.seats.length === 0 ||
+  (args.previous !== undefined && typeof args.previous !== 'string')
+) {
+  throw new Error('panel needs args = { doc: string, inputs: string[], seats: string[], model?: string, previous?: string }')
 }
 
 const inputs = Array.isArray(args.inputs) ? args.inputs : []
@@ -64,6 +70,8 @@ if (model !== null && !MODELS.includes(model)) throw new Error(`panel: unknown m
 const modelFor = name => (model !== null && OPUS_AGENTS.includes(name) ? { model } : {})
 const inputLines = inputs.length > 0 ? inputs.map(path => `- ${path}`).join('\n') : '- (none)'
 const reading = `Document under review: ${args.doc}\n\nInputs to read before reviewing (skip any that don't exist):\n${inputLines}`
+// args.previous goes to the judge only, so the seats review the document fresh.
+const rerun = args.previous ? `\n\nThis is a rerun. The earlier review's outcome and what changed since:\n${args.previous}` : ''
 
 phase('Review')
 const results = await parallel(
@@ -97,7 +105,7 @@ phase('Judge')
 const [verdict] = await parallel([
   () =>
     agent(
-      `${reading}\n\nThe seats' findings, as JSON:\n${JSON.stringify(findings, null, 2)}\n\nDecide every finding and return your verdict.`,
+      `${reading}${rerun}\n\nThe seats' findings, as JSON:\n${JSON.stringify(findings, null, 2)}\n\nDecide every finding and return your verdict.`,
       { agentType: 'fbs:judge', ...modelFor('fbs:judge'), phase: 'Judge', label: 'judge', schema: VERDICT },
     ),
 ])

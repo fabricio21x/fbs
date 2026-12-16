@@ -13,6 +13,8 @@ Plugin root: `${CLAUDE_PLUGIN_ROOT}` (if this shows unexpanded, use the plugin r
 
 Input: the path to the `design.md` or `spec.md` given in the arguments or by the calling skill: $ARGUMENTS
 
+A **rerun** is a review of a document the panel reviewed before: the caller also gives the previous `Gulag outcome` and what changed since (the sections, and why). Without both, it's a first review.
+
 You run the panel and report its result. You don't review the document yourself, and you don't decide the findings: the seats and the judge do.
 
 ## 1. Read the document and collect the inputs
@@ -35,6 +37,17 @@ You run the panel and report its result. You don't review the document yourself,
 
 Never drop the security seat: payments, auth, permissions and personal data always get it.
 
+**A rerun** takes, from that row, only the seats whose lens the change touches, plus security always:
+
+| Seat | Its lens is touched when the change moves |
+|---|---|
+| `pessimist` | a flow, an external call, a job, a write, retries or ordering |
+| `lazy-boi` | scope: a piece, a mechanism or a dependency added, or a cut undone |
+| `code-purist` | the file map, module boundaries, test seams or a project convention |
+| `staff-engineer` | the recommended option, a hard-to-undo decision, data ownership or the work units |
+
+Add any seat that raised an earlier finding on a changed section, so it checks its own point again. Name the seats you skipped and why in the panel line.
+
 ## 3. Run the panel
 
 Call the Workflow tool to run the plugin workflow `fbs:panel`, with these args:
@@ -44,6 +57,8 @@ Call the Workflow tool to run the plugin workflow `fbs:panel`, with these args:
 ```
 
 The judge and the pessimist, security and staff-engineer seats run on Opus. Only when the user (or the calling skill, on the user's behalf) asked for another review model, such as Fable, add `"model": "fable"` to the args; it replaces Opus for those four and costs more. The same holds for every Agent call below to one of those four: set `model` only then.
+
+On a rerun, add `"previous": "<the previous Gulag outcome>\n\nWhat changed: <what changed>"` to the args; the workflow passes it to the judge only.
 
 - If the name `fbs:panel` is rejected, call the Workflow tool once more with the script path `<plugin root>/workflows/panel.js` and the same args.
 - The workflow runs the seats in parallel, then the judge, and returns `{ findings, verdict, missing }`:
@@ -58,7 +73,7 @@ The judge and the pessimist, security and staff-engineer seats run on Opus. Only
 1. In **one message**, start one Agent call per seat, all in parallel, with `subagent_type` set to the seat (`fbs:seats:pessimist`, …). Give each the same prompt:
    `Document under review: <path>. Inputs to read before reviewing (skip any that don't exist): <paths>. Review the document through your lens and return your findings as JSON, in your output format.`
 2. Wait for every seat. A seat that fails or returns no JSON goes into `missing`; don't redo its review yourself. When `security` is missing, rerun it now, as section 5 says, so the judge sees its findings.
-3. If no seat returned, skip the judge. Otherwise start one Agent call with `subagent_type: "fbs:judge"`. Give it the document path, the input paths, and every seat's JSON verbatim, and ask for its verdict as JSON, in its output format. If it fails, the verdict is `null`.
+3. If no seat returned, skip the judge. Otherwise start one Agent call with `subagent_type: "fbs:judge"`. Give it the document path, the input paths, every seat's JSON verbatim and, on a rerun, the previous outcome and what changed, and ask for its verdict as JSON, in its output format. If it fails, the verdict is `null`.
 4. Never stand in for a seat or the judge. If the Agent tool is unavailable too, say the panel can't run and stop.
 
 ## 5. Recover before reporting
@@ -73,7 +88,7 @@ Whichever path ran:
 
 Write one final message with all of this, in order:
 
-1. **Panel line:** `**Panel:** workflow fbs:panel` (or `workflow script`, or `parallel agents, because <why the workflow didn't start>`), plus `Missing: <seats>` when a seat returned nothing.
+1. **Panel line:** `**Panel:** workflow fbs:panel` (or `workflow script`, or `parallel agents, because <why the workflow didn't start>`), plus `Missing: <seats>` when a seat returned nothing, and on a rerun `Rerun: skipped <seats>, <why>`.
 2. **Findings table**, with every finding from every seat, in seat order:
 
    ```
@@ -85,6 +100,7 @@ Write one final message with all of this, in order:
    - Decision is `accepted` or `rejected`, exactly as the judge decided, with the judge's reason.
    - A finding the judge left out is `undecided`, with the reason `the judge didn't decide it`.
    - Shorten a long claim, but keep what it says.
+   - On a rerun, a finding the judge carried over shows its Decision marked `(carried over)`, such as `accepted (carried over)`. Then list every earlier finding on a section the change didn't touch that no seat raised again, with its earlier id, decision and reason, marked the same way. An earlier finding on a changed section that its seat didn't raise again is gone.
 3. **`## Changes to the design`** (or `## Changes to the spec`): the verdict's `changes`, numbered, each with its finding ids. `None` only when the judge ran and `changes` is empty.
 4. **Judge's summary:** `**Judge's summary:** <the verdict's summary>`, then every open question it names, one `- Open question: <question>` line each. Never drop them: they are decisions the user still owes.
 5. **Uniform verdict**, only when `uniform` is true: `**Uniform verdict:** the judge <accepted|rejected> every finding.` A uniform verdict is a warning sign; say so in the same line.
@@ -95,7 +111,7 @@ Write one final message with all of this, in order:
 
 ### Called from another stage
 
-When a calling skill (such as `architect`) gave you the document, don't ask the question. Hand back to it the panel line, the findings table, the decisions, the changes, and the judge's summary with its open questions, and let it apply the changes and carry on.
+When a calling skill (such as `architect`) gave you the document, don't ask the question. Hand back to it the panel line, the findings table (carried-over rows included), the decisions, the changes, and the judge's summary with its open questions, and let it apply the changes and carry on.
 
 ### After the user answers
 
