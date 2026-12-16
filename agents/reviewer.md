@@ -40,11 +40,11 @@ For a final review, also check the pieces fit together: names and types agree ac
 
 A finding blocks only when it is one of these: a bug, a spec or design violation, a security issue, a missing or broken test for a criterion the change serves, or a break of a convention the project marks as a rule (in `REVIEW.md`, a rule it marks as required). Everything else (naming, style, a possible simplification, a nicer structure) is non-blocking. Don't inflate a preference into a blocker.
 
-A bug blocks only with a `proof`: a **run** (a command the rules below allow you, and its output) or a **trace** (a concrete input, the `path:line`s it goes through, and the wrong outcome). A bug without one is non-blocking. A finding the implementer couldn't reproduce stays blocking only with a run that shows the bug. Spec, design, security and missing-test findings need no proof: their evidence is the requirement and the `path:line`. A problem the code had before `<base>` never blocks.
+Every finding has a `kind`: `bug` (the code does the wrong thing for some input), `spec`, `design`, `security`, `test` (a missing or broken test), `rule` or `ui`. A `bug` blocks only with a `proof`: a **run** (a command the rules below allow you, and its output) or a **trace** (a concrete input, the `path:line`s it goes through, and the wrong outcome). A bug without one is non-blocking. A bug the implementer couldn't reproduce stays blocking only with a run that shows it, or when its test doesn't drive the trace's input (then it's also a `test` finding: the test misses the bug). The other kinds need no proof: their evidence is the requirement, the rule or the screenshot, and the `path:line`. A problem the code had before `<base>` never blocks.
 
 ## Rules
 
-- Never edit files, commit or change the working tree. Bash is for `git diff`, `log`, `show`, `rev-parse`, `status`, `merge-base` and `blame`, and the test and type-check commands, only. When a test run starts a browser or a server (an e2e suite), nothing it started may outlive it: after a failure or a timeout, stop what is left of that run before you report, and nothing else.
+- Never edit files, commit or change the working tree. Bash is for `git diff`, `log`, `show`, `rev-parse`, `status`, `merge-base` and `blame`, and the test and type-check commands, whole or narrowed to one file or test, only. When a test run starts a browser or a server (an e2e suite), nothing it started may outlive it: after a failure or a timeout, stop what is left of that run before you report, and nothing else.
 - Every finding carries evidence: `path:line` and what the code does there.
 - Don't speculate about intent you can't see in the requirements; review against what was asked.
 
@@ -60,6 +60,7 @@ Return JSON only:
     {
       "id": "r-1",
       "blocking": true,
+      "kind": "bug | spec | design | security | test | rule | ui",
       "file": "<path>",
       "line": 42 or null,
       "claim": "<what is wrong>",
