@@ -216,9 +216,9 @@ function commentsQuiet(unseen: NewComment[], previous: Snapshot | null): boolean
 
 /** The verdict for one snapshot, or null to keep waiting; `previous` is the same PR's snapshot from the poll before. */
 export function classify(snapshot: Snapshot, cursor: Cursor, previous: Snapshot | null = null): Exclude<Verdict, "timeout" | "query-error" | "taken-over"> | null {
-  // Two agents pushing to one PR collide, so camp steps aside whatever else the PR shows.
-  if (snapshot.labels.includes(STEWARD_LABEL)) return "steward";
   if (snapshot.state !== "OPEN") return "closed";
+  // Two agents pushing to one open PR collide, so camp steps aside whatever else it shows.
+  if (snapshot.labels.includes(STEWARD_LABEL)) return "steward";
   if (snapshot.mergeable === "CONFLICTING") return "conflict";
   const unseen = unseenComments(snapshot, cursor);
   // A human is waiting on an answer; bot comments wait until they stop arriving, failures until every check finishes.

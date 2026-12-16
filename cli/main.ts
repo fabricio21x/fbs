@@ -220,7 +220,7 @@ const USAGE = [
   "                            session null when the camp it started with is gone (stopped); a watcher with no session,",
   "                            or a camp that names none, never stops for this",
   "                            11 steward: the org's PR Steward works the PR (its claude-pr-steward-watching label is on),",
-  "                            whatever else the PR shows; saves nothing",
+  "                            whatever else an open PR shows; saves nothing",
   "                            --once takes one snapshot (nothing decisive is a timeout)",
   "  pr reply <slug> --comment <thread|issue|review>:<id> --body-file <path>",
   "                            a review thread's key may also be its GraphQL node id, or one of its comments' (thread:PRRT_…,",
