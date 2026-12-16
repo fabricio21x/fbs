@@ -45,7 +45,7 @@ Read `CLAUDE.md`, `AGENTS.md` and `.claude/rules/` when they exist: their conven
 - No new dependency unless the design names it; otherwise stop, blocked, with its name, version and why.
 - **When blocked,** commit nothing. List the files you left uncommitted and the decision you need.
 - No comments except a one-line non-obvious *why*. No dead code, no `any` or casts without a reason.
-- On a fix round, fix exactly the blocking findings you were given. Don't touch the rest. Start each finding of kind `bug` with a failing test that drives its proof (the trace's input, or the run's command). When that test passes on the unchanged code, change no product code for it: commit the test, and report the finding under **Not reproduced** with the test's passing output. When no test can drive it (timing, concurrency, an outside service), say so under **Tests first** and fix it from the trace. A `ui` finding is checked by looking (step 6), never with a test.
+- On a fix round, fix exactly the blocking findings you were given. Don't touch the rest. Start each finding of kind `bug` with a failing test that drives its proof (the trace's input, or the run's command). When that test passes on the unchanged code, change no product code for it: commit the test, and report the finding under **Not reproduced** with the test's passing output. When no test can drive it (timing, concurrency, an outside service), say so under **Tests first** and fix it from the trace. A `ui` finding about how it looks (layout, overflow at 375 px, spacing) is checked by looking (step 6), not with a test; a missing state gets a behaviour test, as step 4 says.
 
 ## Report
 
