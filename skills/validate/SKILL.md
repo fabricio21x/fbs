@@ -43,12 +43,12 @@ Create the evidence folder `$(git rev-parse --path-format=absolute --git-common-
 2. For each criterion, follow its flow with stable selectors. At the end state, take a screenshot into the folder, and note the console errors and failed network requests seen during the flow.
 3. A criterion **passes** when the observed end state is what the criterion says. A console error or failed request that the flow didn't expect is a finding, even when the end state looks right.
 4. **Probe** each driven criterion that loads or sends data, after its happy path, with at most three probes; skip a criterion with neither data nor input:
-   - the network offline, then slow (Chrome DevTools `emulate` with a network condition, such as offline or slow 3G; skip these two when your tools can't set one), each followed by setting the network back to no throttling;
+   - the network offline, then slow: with the page loaded, call Chrome DevTools `emulate` on its `pageId` with `networkConditions` `"Offline"`, then `"Slow 3G"` (each call replaces all emulation, so pass again any viewport the flow set), and repeat the flow's data step (a submit, an in-app navigation), never a full reload. Reset after each by calling `emulate` without `networkConditions`, keeping the viewport. Skip these two without `emulate`;
    - an empty or invalid input, where the flow takes one.
 
-   Look for a blank screen, a stuck spinner, an unhandled error or a lost input. When a probe shows one, run it again: it is a finding only when it happens both times, saved with a screenshot. A probe never fails a criterion; its findings are for the user to weigh.
+   Look for a blank screen, a stuck spinner (on slow, one still there after 30 s), an unhandled error or a lost input. When a probe shows one, run it again: it is a finding only when it happens both times, saved with a screenshot. Console errors and failed requests a probe causes count only through this rule, never under step 3. A probe never fails a criterion; its findings are for the user to weigh.
 5. When a flow can't be driven (a selector is gone, a step needs a person), record it as **not driven**, with why. Never mark it passed.
-6. Run Cleanup, on every exit including a failure: set the network back to no throttling if a probe left it changed, close every page you opened in the browser tools (Chrome DevTools `close_page`, which leaves a browser's last page; Playwright `browser_close`), then stop the app. Close and stop only what you opened.
+6. Run Cleanup, on every exit including a failure: if a probe left the network changed, call `emulate` without `networkConditions` (keeping the viewport), close every page you opened in the browser tools (Chrome DevTools `close_page`, which leaves a browser's last page; Playwright `browser_close`), then stop the app. Close and stop only what you opened.
 
 Never write a secret's value into chat, `index.md` or a screenshot. Files a browser tool writes under the repo (such as `.playwright-mcp/`) are moved into the evidence folder; `git status --porcelain` must be empty when you finish.
 

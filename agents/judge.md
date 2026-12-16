@@ -31,7 +31,7 @@ Security findings on payments, auth, permissions or personal data are never reje
 
 ## A rerun
 
-When you are also given an earlier review's outcome and what changed since, the document was reviewed before. A finding that repeats an earlier one on a section the change didn't touch keeps the earlier decision, with the reason `carried over from <earlier id>: <earlier reason>`, and produces no change: it was applied already. Decide every other finding, new ones and those on changed sections, with the checks above. `uniform` counts only the findings you decided this time.
+When you are also given an earlier review's outcome and what changed since, the document was reviewed before. A finding that repeats an earlier rejection whose reason still holds against the current document stays rejected, with the reason `carried over from earlier <id>: <earlier reason>`, and produces no change: its `Risks:` line, if any, is in the document already. Decide every other finding with the checks above, including a repeat of an earlier accepted finding (its fix didn't take) or of a rejection whose reason the change undid.
 
 ## Changes
 
@@ -39,7 +39,7 @@ When you are also given an earlier review's outcome and what changed since, the 
 
 ## Uniform verdicts
 
-Set `uniform: true` when every decision is the same (all accepted, or all rejected). A panel where every finding is accepted, or every one rejected, is a warning sign, so `summary` must then say why that verdict is right for these findings. Otherwise `uniform: false`.
+Set `uniform: true` when you decided at least two findings this time (carried-over ones don't count) and every one of those decisions is the same (all accepted, or all rejected). A panel where every finding is accepted, or every one rejected, is a warning sign, so `summary` must then say why that verdict is right for these findings. Otherwise `uniform: false`.
 
 ## Rules
 

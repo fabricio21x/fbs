@@ -39,7 +39,7 @@ If a change leaves a real question (a product call, a fact only the user knows, 
 - **Screens:** when the change adds or reshapes a screen, follow `<plugin root>/skills/architect/ui-direction.md` for the screens it touches (`shape` with the user, mockups) and update the design's UI direction.
 - Add a decision-log line per change: `- <YYYY-MM-DD>: Amended: <what>. Why: change <n> (<source>).`
 - Touch nothing else. Never rewrite a document or rerun a whole stage for a change.
-- **Review only when it adds risk:** a new module, data shape or outside integration, or anything touching payments, auth, permissions or personal data. Then read `<plugin root>/skills/gulag/SKILL.md` with the Read tool, follow it as its calling skill on the amended design (Mid: on the spec), giving it the document's `Gulag outcome` and this change as what changed when the outcome is filled, so only the seats the change touches run; apply its outcome the way architect's step 8 says. Otherwise no panel.
+- **Review only when it adds risk:** a new module, data shape or outside integration, or anything touching payments, auth, permissions or personal data. Then read `<plugin root>/skills/gulag/SKILL.md` with the Read tool, follow it as its calling skill on the amended design (Mid: on the spec), giving it the document's `Gulag outcome` and this change as what changed when the outcome holds a panel's decisions, so only the seats the change touches run; apply its outcome the way architect's step 8 says. Otherwise no panel.
 
 ## 5. Approve inline
 
