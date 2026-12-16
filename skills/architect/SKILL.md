@@ -113,7 +113,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/gulag/SKILL.md` (if unexpanded: `<plugin root
 - Apply every line of the judge's changes to the document (a `Risks:` line goes into Risks), and nothing else.
 - Log each rejected finding (on a rerun, only those decided this time): `- <YYYY-MM-DD>: Rejected <id>: <claim>. Why: <judge's reason>.`, ending `Principle: <name>` when the finding named one.
 - Add each of the judge's open questions to the open questions.
-- Fill the template's `Gulag outcome` section without repeating its heading: the panel line, then one line per finding (`<id> (<severity>): accepted|rejected|undecided, <reason>`), then the changes applied. On a rerun, replace the old outcome: the earlier findings the gulag still lists keep their lines under `Earlier findings:`, each id prefixed with the date of the run that raised it (kept when it has one), and the `Stale:` lines go.
+- Fill the template's `Gulag outcome` section without repeating its heading: the panel line, then one line per finding (`<YYYY-MM-DD>/<id> (<severity>): accepted|rejected|undecided, <reason>`, dated with the run that raised it), then the changes applied. On a rerun, replace the old outcome: the earlier findings the gulag still lists keep their lines under `Earlier findings:`, and the `Stale:` lines go.
 - If the panel didn't run, a seat is missing or the verdict is `null`, write that in `Gulag outcome` exactly as the gulag reported it, tell the user, offer to rerun, and end your turn. Go on to step 9 only after a rerun, or after the user explicitly says to go ahead without one; write that go-ahead into `Gulag outcome`. Never stand in for the panel.
 
 ## 9. Gate and approval

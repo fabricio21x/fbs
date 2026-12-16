@@ -1,6 +1,6 @@
 ---
 name: open-pr
-description: "Open the PR for a verified feature: check the stamp, fold the commits per task, push the feature branch with a lease, open a draft PR whose description comes from the spec, the verdict's evidence and the design's risks, record it, and continue into camp-pr. Never pushes another branch, never merges."
+description: "Open the PR for a verified feature: check the stamp, fold the commits per task, push the feature branch with a lease, open a draft PR whose description comes from the spec, the verdict's evidence and the design's risks, record it, and continue into camp-pr. Never pushes another branch (except fbs's own `fbs-evidence` when the user opted into screenshots), never merges."
 disable-model-invocation: true
 argument-hint: "[feature slug]"
 allowed-tools: Bash(fbs *)
@@ -8,7 +8,7 @@ allowed-tools: Bash(fbs *)
 
 # Open PR
 
-Put a verified feature in front of reviewers, with everything they need to judge it in the description. Only a verified tree goes up, and only to the feature's own branch.
+Put a verified feature in front of reviewers, with everything they need to judge it in the description. Only a verified tree goes up, and only to the feature's own branch (and, for screenshots the user opted into, fbs's `fbs-evidence` branch).
 
 Plugin root: `${CLAUDE_PLUGIN_ROOT}` (if this shows unexpanded, use the plugin root the calling skill gave you).
 

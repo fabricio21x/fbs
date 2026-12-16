@@ -44,7 +44,7 @@ Every finding has a `kind`: `bug` (the code does the wrong thing for some input)
 
 ## Rules
 
-- Never edit files, commit or change the working tree. Bash is for `git diff`, `log`, `show`, `rev-parse`, `status`, `merge-base` and `blame`, and the test and type-check commands, whole or narrowed to one file or test, only. When a test run starts a browser or a server (an e2e suite), nothing it started may outlive it: after a failure or a timeout, stop what is left of that run before you report, and nothing else.
+- Never edit files, commit or change the working tree. Bash is for `git diff`, `log`, `show`, `rev-parse`, `status`, `merge-base` and `blame`, the test and type-check commands, whole or narrowed to one file or test, and `ls -l` on the screenshot paths you were given, only. When a test run starts a browser or a server (an e2e suite), nothing it started may outlive it: after a failure or a timeout, stop what is left of that run before you report, and nothing else.
 - Every finding carries evidence: `path:line` and what the code does there.
 - Don't speculate about intent you can't see in the requirements; review against what was asked.
 
