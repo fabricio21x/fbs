@@ -1,6 +1,6 @@
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 export class NotAGitRepoError extends Error {}
 
@@ -53,12 +53,22 @@ function firstLine(text: string): string {
   return text.trim().split("\n")[0];
 }
 
+// One fbs process asks the same directories again and again; a repo's location doesn't move under it, so only found ones are kept.
+const lookedUp = new Map<string, string>();
+
+function lookUp(cwd: string, args: string[]): string {
+  const key = `${resolve(cwd)}\0${args.join(" ")}`;
+  const found = lookedUp.get(key) ?? revParse(cwd, args);
+  lookedUp.set(key, found);
+  return found;
+}
+
 export function repoRoot(cwd: string): string {
-  return revParse(cwd, ["--show-toplevel"]);
+  return lookUp(cwd, ["--show-toplevel"]);
 }
 
 export function gitCommonDir(cwd: string): string {
-  return revParse(cwd, ["--path-format=absolute", "--git-common-dir"]);
+  return lookUp(cwd, ["--path-format=absolute", "--git-common-dir"]);
 }
 
 /** The worktree where a rebase (either backend) of `branch` is in progress, or null; read from every worktree's git dir. */
