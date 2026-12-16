@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { run } from "./main";
@@ -76,33 +76,63 @@ test("any marketplace counts, and of several entries the enabled one with the ru
   expect(JSON.parse(r.out[0])).toEqual({ ponytail: join(ok, PONYTAIL_RUBRIC), thermos: join(thermos, THERMOS_RUBRIC) });
 });
 
-test("a missing ponytail names both install commands", () => {
-  const r = check({ plugins: [entry("thermos@fabs", installDir(THERMOS_RUBRIC))] });
+const FBS_RUBRIC = join(import.meta.dir, "..", "skills", "polish", "simplicity-rubric.md");
+const PONYTAIL_INSTALL = "/plugin marketplace add DietrichGebert/ponytail, then /plugin install ponytail@ponytail";
+
+test("the fbs rubric that stands in for a missing one ships with the plugin", () => {
+  expect(existsSync(FBS_RUBRIC)).toBe(true);
+});
+
+test("a missing ponytail: the fbs rubric stands in, and missing names both install commands", () => {
+  const thermos = installDir(THERMOS_RUBRIC);
+  const r = check({ plugins: [entry("thermos@fabs", thermos)] });
   expect(r).toEqual({
-    code: 1,
-    out: ["error: missing plugin: ponytail; run /plugin marketplace add DietrichGebert/ponytail, then /plugin install ponytail@ponytail", "then /reload-plugins"],
+    code: 0,
+    out: [JSON.stringify({ ponytail: FBS_RUBRIC, thermos: join(thermos, THERMOS_RUBRIC), missing: [{ plugin: "ponytail", install: PONYTAIL_INSTALL }] })],
     err: [],
   });
 });
 
-test("a missing thermos installs from fbs's marketplace", () => {
-  const r = check({ plugins: [entry("ponytail@ponytail", installDir(PONYTAIL_RUBRIC))], home: quietHome() });
-  expect(r).toEqual({ code: 1, out: ["error: missing plugin: thermos; run /plugin install thermos@fabs", "then /reload-plugins"], err: [] });
-});
-
-test("a disabled plugin is enabled by its id, and every problem gets a line", () => {
-  const r = check({ plugins: [entry("ponytail@ponytail", installDir(PONYTAIL_RUBRIC), false)], home: quietHome() });
+test("a missing thermos: the fbs rubric stands in, and it installs from fbs's marketplace", () => {
+  const ponytail = installDir(PONYTAIL_RUBRIC);
+  const r = check({ plugins: [entry("ponytail@ponytail", ponytail)], home: quietHome() });
   expect(r).toEqual({
-    code: 1,
-    out: ["error: disabled plugin: ponytail@ponytail; run /plugin enable ponytail@ponytail", "error: missing plugin: thermos; run /plugin install thermos@fabs", "then /reload-plugins"],
+    code: 0,
+    out: [JSON.stringify({ ponytail: join(ponytail, PONYTAIL_RUBRIC), thermos: FBS_RUBRIC, missing: [{ plugin: "thermos", install: "/plugin install thermos@fabs" }] })],
     err: [],
   });
 });
 
-test("an enabled plugin without its rubric file names the file", () => {
-  const thermos = installDir(null);
-  const r = check({ plugins: [entry("ponytail@ponytail", installDir(PONYTAIL_RUBRIC)), entry("thermos@fabs", thermos)], home: quietHome() });
-  expect(r).toEqual({ code: 1, out: [`error: missing rubric: ${join(thermos, THERMOS_RUBRIC)}; run /plugin update thermos@fabs, or reinstall it`, "then /reload-plugins"], err: [] });
+test("both missing: the fbs rubric stands in for each, and each plugin is listed", () => {
+  const r = check({ plugins: [entry("fbs@fabs", tempDir())] });
+  expect(r).toEqual({
+    code: 0,
+    out: [
+      JSON.stringify({
+        ponytail: FBS_RUBRIC,
+        thermos: FBS_RUBRIC,
+        missing: [
+          { plugin: "ponytail", install: PONYTAIL_INSTALL },
+          { plugin: "thermos", install: "/plugin install thermos@fabs" },
+        ],
+      }),
+    ],
+    err: [],
+  });
+});
+
+test("a disabled plugin counts as missing, fixed by enabling its id", () => {
+  const r = check({ plugins: [entry("ponytail@ponytail", installDir(PONYTAIL_RUBRIC), false), entry("thermos@fabs", installDir(THERMOS_RUBRIC))], home: quietHome() });
+  expect(r.code).toBe(0);
+  expect(JSON.parse(r.out[0]).ponytail).toBe(FBS_RUBRIC);
+  expect(JSON.parse(r.out[0]).missing).toEqual([{ plugin: "ponytail", install: "/plugin enable ponytail@ponytail" }]);
+});
+
+test("an enabled plugin without its rubric file counts as missing, fixed by updating it", () => {
+  const r = check({ plugins: [entry("ponytail@ponytail", installDir(PONYTAIL_RUBRIC)), entry("thermos@fabs", installDir(null))], home: quietHome() });
+  expect(r.code).toBe(0);
+  expect(JSON.parse(r.out[0]).thermos).toBe(FBS_RUBRIC);
+  expect(JSON.parse(r.out[0]).missing).toEqual([{ plugin: "thermos", install: "/plugin update thermos@fabs, or reinstall it" }]);
 });
 
 test("output that isn't a JSON array is an error, never missing plugins", () => {
@@ -147,7 +177,7 @@ test("ponytail's default mode warns on stderr: from the env, from the config fil
 
 test("the mode warning also comes with missing plugins, and only when ponytail is enabled", () => {
   const missingThermos = check({ plugins: [entry("ponytail@ponytail", installDir(PONYTAIL_RUBRIC))] });
-  expect(missingThermos.code).toBe(1);
+  expect(missingThermos.code).toBe(0);
   expect(missingThermos.err).toEqual([WARNING]);
 
   expect(check({ plugins: [entry("ponytail@ponytail", installDir(PONYTAIL_RUBRIC), false)] }).err).toEqual([]);

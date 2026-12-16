@@ -21,7 +21,7 @@ fbs has three kinds of skills and a set of agents.
 | [`/fbs:tdd`](#tdd) | Bug route: smallest failing test, root cause, fix | `bug.md`, a `fix:` commit | a bug it can't reproduce |
 | [`/fbs:unslop`](#unslop) | Removes slop from the branch's changes without changing behaviour | a `refactor:` commit | nothing |
 | [`/fbs:no-comments`](#no-comments) | Prunes comments down to the non-obvious whys | a `refactor:` commit | nothing |
-| [`/fbs:polish`](#polish) | Two third-party simplification reviews on a verified branch; applies what you pick | a `refactor:` commit | which findings to apply |
+| [`/fbs:polish`](#polish) | Two simplification reviews on a verified branch (third-party rubrics, or fbs's own for a missing one); applies what you pick | a `refactor:` commit | which findings to apply |
 | [`/fbs:setup-validation`](#setup-validation) | Once per project: how to launch, check, sign in to and drive the app | `.fbs/validation/README.md` | credentials it can't find |
 | [`/fbs:validate`](#validate) | Drives the UI criteria in a real browser; saves evidence tied to the tree | evidence, outside the repo | walk through it, or go to verify |
 | [`/fbs:walkthrough`](#walkthrough) | A guided review with you in the running app, one feature per turn | `walkthrough-<date>.md` | your notes, each turn |
@@ -69,7 +69,7 @@ Each agent's model and effort live in its frontmatter. They run as `fbs:<name>`,
 | `reviewer` | Blind review of a diff against the task's requirements; runs the tests; returns approve, approve-with-comments or request-changes | Opus | implement, camp-pr, afk |
 | `unslopper` | Removes slop in the changed lines, file by file, running the suite after each | Sonnet | unslop |
 | `comment-pruner` | Keeps only comments that carry a non-obvious why; reports every deletion and every keep | Sonnet | no-comments |
-| `polish-reviewer` | Applies one third-party rubric to a verified branch; returns simplifications and problems with evidence; read-only | Opus | polish |
+| `polish-reviewer` | Applies one rubric (third-party or fbs's own) to a verified branch; returns simplifications and problems with evidence; read-only | Opus | polish |
 | `judge` | Decides every finding of the review panel against the document and its inputs; returns the changes to make | Opus | gulag |
 | `seats/pessimist` | How it fails: edge cases, partial failures, concurrency | Opus | gulag |
 | `seats/security` | Auth, permissions, data exposure, injection, secrets, webhook authenticity, abuse | Opus | gulag |
@@ -81,7 +81,7 @@ A review can opt into another model for the judge and the Opus seats when you as
 
 ## Skills fbs uses from outside
 
-For UI work fbs relies on installed skills rather than its own rules: `impeccable` (product context, the design brief, mockups, critique), `vercel-react-best-practices` (writing React and Next.js) and `web-design-guidelines` (reviewing UI code). `/fbs:polish` runs ponytail's review and Cursor's thermo-nuclear code-quality review. All of them are optional; see the [README](../README.md#install).
+For UI work fbs relies on installed skills rather than its own rules: `impeccable` (product context, the design brief, mockups, critique), `vercel-react-best-practices` (writing React and Next.js) and `web-design-guidelines` (reviewing UI code). `/fbs:polish` runs ponytail's review and Cursor's thermo-nuclear code-quality review, with fbs's own simplicity rubric in place of either one that is missing. All of them are optional; see the [README](../README.md#install).
 
 ## Each stage in detail
 
@@ -119,7 +119,7 @@ Runs the `comment-pruner` agent on a diff range, keeping only comments that expl
 
 ### polish
 
-On demand, on a verified feature that hasn't landed. Two `polish-reviewer` agents review the branch in parallel, one with ponytail's rubric and one with Cursor's thermo-nuclear code-quality rubric. Polish settles their findings into one table (duplicates merged, unsupported findings dropped, and where they conflict the change that deletes wins), you pick which to apply, an implementer and a blind reviewer apply them without changing behaviour, and verify runs again. Reports are saved outside the tree. Refuses to run, with the install commands, when either plugin is missing. Verify offers it once before the PR when both are installed.
+On demand, on a verified feature that hasn't landed. Two `polish-reviewer` agents review the branch in parallel, one with ponytail's rubric and one with Cursor's thermo-nuclear code-quality rubric. Polish settles their findings into one table (duplicates merged, unsupported findings dropped, and where they conflict the change that deletes wins), you pick which to apply, an implementer and a blind reviewer apply them without changing behaviour, and verify runs again. Reports are saved outside the tree. When either plugin is missing, fbs's simplicity rubric (`skills/polish/simplicity-rubric.md`) stands in for it, and polish names the command to install it. Verify offers it once before the PR.
 
 ### setup-validation
 
@@ -135,7 +135,7 @@ A guided review in the running app, in a browser you watch. One feature per turn
 
 ### verify
 
-The shipping gate, before any PR. On a clean tree it takes the criteria (the spec's, the bug's, a unit's, or for tiny work the outcome you name), runs the suite and type check, and finds evidence for each criterion: a green test whose assertions check it, or validate evidence recorded on this tree. A criterion with neither is unverified; it never runs ad-hoc code to stand in. It writes `verdict.md`, and only on a pass runs `fbs stamp set`. When nothing it reads changed since the last stamp (documents, `CLAUDE.md` or `AGENTS.md`), it carries the stamp instead. A criterion marked `(rollout)` passes without evidence and is checked with you after the merge; with `verify.ciEvidence`, green CI runs on the PR's head stand in for the local suite. On a fail it closes the gaps through validate or the change path. Hands to open-pr, after offering polish once when it is installed.
+The shipping gate, before any PR. On a clean tree it takes the criteria (the spec's, the bug's, a unit's, or for tiny work the outcome you name), runs the suite and type check, and finds evidence for each criterion: a green test whose assertions check it, or validate evidence recorded on this tree. A criterion with neither is unverified; it never runs ad-hoc code to stand in. It writes `verdict.md`, and only on a pass runs `fbs stamp set`. When nothing it reads changed since the last stamp (documents, `CLAUDE.md` or `AGENTS.md`), it carries the stamp instead. A criterion marked `(rollout)` passes without evidence and is checked with you after the merge; with `verify.ciEvidence`, green CI runs on the PR's head stand in for the local suite. On a fail it closes the gaps through validate or the change path. Hands to open-pr, after offering polish once.
 
 ### organize-commits
 

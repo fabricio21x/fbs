@@ -121,7 +121,7 @@ See [Autopilot](afk.md) for how these fit together.
 
 | Command | What it does |
 |---|---|
-| `polish check` | Whether the two review plugins `/fbs:polish` needs are installed and enabled, with their rubric paths; otherwise the commands to install them |
+| `polish check` | The two rubric paths `/fbs:polish` reviews with: each review plugin's when it is installed and enabled, otherwise fbs's simplicity rubric, with the plugin and its install command under `missing` |
 | `guard [--prompt\|--reply]` | Hook entry for the guard (below) |
 | `ask-check` | Hook entry on `AskUserQuestion` (below) |
 | `afk stop-check` | Hook entry for the Stop hook (below) |

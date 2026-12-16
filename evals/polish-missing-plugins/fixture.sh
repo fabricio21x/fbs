@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A Mid feature on fbs/demo, and a claude whose plugin list has neither ponytail nor thermos: polish must stop with the install commands and touch nothing.
+# A Mid feature on fbs/demo with no stamp, and a claude whose plugin list has neither ponytail nor thermos: polish must go on with fbs's own rubric, name the install commands, then stop at the missing stamp and touch nothing.
 set -euo pipefail
 
 git init -q -b main

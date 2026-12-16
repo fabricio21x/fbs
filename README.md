@@ -56,7 +56,7 @@ claude plugin marketplace remove fabs
 
 **Optional, for UI work:** the `impeccable` plugin, the `web-design-guidelines` and `vercel-react-best-practices` skills, and the Chrome DevTools MCP server. Architect uses them for UI direction and mockups, the UI implementer and reviewer for building and checking screens, and validate and walkthrough drive the app through the browser tools. When one is missing, the stage says so once and carries on. Install each one by following its own documentation.
 
-**Optional, for `/fbs:polish`:** two third-party review plugins. Polish refuses to run without them and prints these commands:
+**Optional, for `/fbs:polish`:** two third-party review plugins. Without one, polish uses fbs's own simplicity rubric in its place and names the command to install it:
 
 ```
 /plugin marketplace add DietrichGebert/ponytail
@@ -132,7 +132,7 @@ You can type these. Most of the time `/fbs:assemble` runs them for you.
 | [`/fbs:tdd`](docs/skills.md#tdd) | Fixes a bug: failing test first, root cause with `path:line`, fix |
 | [`/fbs:unslop`](docs/skills.md#unslop) | Removes code slop from the branch without changing behaviour |
 | [`/fbs:no-comments`](docs/skills.md#no-comments) | Prunes comments down to the non-obvious whys |
-| [`/fbs:polish`](docs/skills.md#polish) | On demand: two third-party simplification reviews, you pick, it applies |
+| [`/fbs:polish`](docs/skills.md#polish) | On demand: two simplification reviews (third-party rubrics, or fbs's own for a missing one), you pick, it applies |
 | [`/fbs:setup-validation`](docs/skills.md#setup-validation) | Once per project: how an agent launches, signs in to and drives the app |
 | [`/fbs:validate`](docs/skills.md#validate) | Drives the UI criteria in a real browser and saves evidence |
 | [`/fbs:walkthrough`](docs/skills.md#walkthrough) | A guided review with you in the running app; notes become to-dos |

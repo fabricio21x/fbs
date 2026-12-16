@@ -1,13 +1,13 @@
 ---
 name: polish
-description: "On demand, once a feature is verified: run ponytail's review and Cursor's thermo-nuclear code-quality review on the branch, settle them into one table, apply the findings the user picks without changing behaviour, and verify again. Refuses to run, with the install commands, when either plugin is missing."
+description: "On demand, once a feature is verified: run ponytail's review and Cursor's thermo-nuclear code-quality review on the branch, settle them into one table, apply the findings the user picks without changing behaviour, and verify again. When either plugin is missing, fbs's own simplicity rubric stands in for it and its install command is named."
 disable-model-invocation: true
 argument-hint: "[feature slug]"
 ---
 
 # Polish
 
-Make a verified feature simpler without changing what it does. Two third-party rubrics do the looking: ponytail's review, which asks whether each line needs to exist, and Cursor's thermo-nuclear code-quality review, which looks for the restructure that deletes a layer. You settle them, the user picks, and the change is proved again.
+Make a verified feature simpler without changing what it does. Two third-party rubrics do the looking: ponytail's review, which asks whether each line needs to exist, and Cursor's thermo-nuclear code-quality review, which looks for the restructure that deletes a layer. fbs's own simplicity rubric stands in for either one that isn't installed. You settle them, the user picks, and the change is proved again.
 
 Plugin root: `${CLAUDE_PLUGIN_ROOT}` (if this shows unexpanded, use the plugin root the calling skill gave you).
 
@@ -17,7 +17,7 @@ Run every `fbs` command as its own Bash call, with nothing chained, piped or red
 
 **Work from the files.** Load or read each skill, template and agent this stage names when its step comes, the way the step says, even if it ran earlier in this session. The documents hold what is settled. Once the spec is approved, anything the user says that changes it or the design, and anything this stage finds they can't hold, goes through the change path first (load `fbs:changes` with the Skill tool), so it's written down before it's acted on.
 
-**Keep going.** Never ask the user to type a command, except the plugin installs in step 1, which only the user can run. When this stage is done and nothing is pending (an approval, a decision, a blocker), say in one line what you're starting and continue into the next stage yourself: read its SKILL.md under `<plugin root>/skills/` with the Read tool and follow it, with the slug and the plugin root.
+**Keep going.** Never ask the user to type a command. When this stage is done and nothing is pending (an approval, a decision, a blocker), say in one line what you're starting and continue into the next stage yourself: read its SKILL.md under `<plugin root>/skills/` with the Read tool and follow it, with the slug and the plugin root.
 
 **Ask with the question UI.** Every question to the user, approvals and go-aheads included, goes through the AskUserQuestion tool when it is available, with what the user needs to answer shown in the chat right before it (`fbs:grilling`'s rules). Plain text only when the answer can't be options, or without the tool.
 
@@ -26,9 +26,8 @@ Run every `fbs` command as its own Bash call, with nothing chained, piped or red
 **Input first.** Polish works only on a feature fbs knows. With input, run `fbs status show <its first word>`. When that finds the feature, it's the slug, and any words after it are the user's focus for the review. When it finds none (`error: missing`, or free text like "check the repo before starting X"), it isn't polish's work: say so in one line, then read `<plugin root>/skills/assemble/SKILL.md` with the Read tool and follow it with the whole input as the idea. Never improvise a ticket, branch or PR outside fbs.
 
 1. Run `fbs polish check`.
-   - Exit 1: show its output verbatim, say polish needs both plugins and only the user can install them, and stop. Never install or enable a plugin yourself.
    - Exit 2: report the error and stop.
-   - Exit 0: take the two rubric paths from its JSON. Show a `warning:` line once, and go on.
+   - Exit 0: take the two rubric paths from its JSON. For each plugin under `missing`, say once that fbs's simplicity rubric stands in for it and that `<install>`, then `/reload-plugins`, brings it back. Never install or enable a plugin yourself. Show a `warning:` line once, and go on.
 2. The slug is the one given. With none, take the feature whose recorded branch is the current branch: for each slug `fbs status list` prints, `fbs status show <slug>` gives `branch.name` (a work unit is its own slug here). With none or several, ask which.
 3. Run `fbs status show <slug>` and take `docsRoot`, `pr` and `repo`. When the record has `landed`, or it has a `pr` and `gh pr view <pr> --repo <repo> --json state` says `MERGED` (a merge outside `fbs land` isn't recorded), say that PR #<pr> is already merged and polish runs only before a feature lands, and stop. Run `fbs branch <slug> --existing` and take `branch` and `parent` (no parent: the default branch). When the current branch isn't `<branch>`, switch to it.
 4. `fbs stamp check <slug>` must print `ok`.
@@ -41,7 +40,7 @@ Run every `fbs` command as its own Bash call, with nothing chained, piped or red
 
 Start two Agent calls in one message, both with `subagent_type: "fbs:polish-reviewer"`, one per rubric path. Give each the range, the repository root, its rubric path, the absolute paths of `spec.md` and `design.md` under `docsRoot` that exist (a tiny feature or a bug may have neither), and the user's focus when they gave one. Wait for both reports.
 
-Save both reports, unedited, to `<git common dir>/fbs/evidence/<slug>/polish/<n>/` (`git rev-parse --path-format=absolute --git-common-dir`; `<n>` is the next free number): `ponytail.md` and `thermo.md`. They stay outside the tree, so the stamp holds.
+Save both reports, unedited, to `<git common dir>/fbs/evidence/<slug>/polish/<n>/` (`git rev-parse --path-format=absolute --git-common-dir`; `<n>` is the next free number): `ponytail.md` and `thermo.md`, by slot even when fbs's rubric filled it. They stay outside the tree, so the stamp holds.
 
 ## 3. Settle
 
@@ -62,7 +61,7 @@ Show the result in this shape, in plain words, so the user can decide from it al
 
 | # | Finding | From | Change | Lines | Call |
 |---|---|---|---|---|---|
-| 1 | <path:line>: <what's wrong> | <ponytail, thermo or both> | <the change> | <net> | <apply or skip>: <one-line reason> |
+| 1 | <path:line>: <what's wrong> | <ponytail, thermo, fbs or both> | <the change> | <net> | <apply or skip>: <one-line reason> |
 
 **Dropped:** <each finding the check dropped, with why>
 

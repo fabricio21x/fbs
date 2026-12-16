@@ -1503,8 +1503,8 @@ test("--fbs-claude=<path> is the claude polish check runs", () => {
   writeFileSync(claude, '#!/bin/sh\n[ "$*" = "plugin list --json" ] && echo "[]"\n');
   chmodSync(claude, 0o755);
   const r = cli([`--fbs-claude=${claude}`, "polish", "check"], dir, {});
-  expect(r.code).toBe(1);
-  expect(r.stdout.split("\n").filter((line) => line.startsWith("error: missing plugin:"))).toHaveLength(2);
+  expect(r.code).toBe(0);
+  expect(JSON.parse(r.stdout).missing).toHaveLength(2);
 });
 
 describe("takeToolFlags", () => {

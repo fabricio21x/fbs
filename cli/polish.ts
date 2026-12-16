@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 export interface ClaudeResult {
   code: number;
@@ -42,13 +42,17 @@ const RUBRICS = {
   thermos: { skill: "thermo-nuclear-code-quality-review", install: "/plugin install thermos@fabs" },
 };
 
+// A compiled CLI (bin/fbs-bin) sees its own sources under /$bunfs, so the plugin root is found from the binary instead.
+const PLUGIN_ROOT = import.meta.dir.startsWith("/$bunfs") ? join(dirname(process.execPath), "..") : join(import.meta.dir, "..");
+const FBS_RUBRIC = join(PLUGIN_ROOT, "skills", "polish", "simplicity-rubric.md");
+
 interface Plugin {
   id: string;
   enabled: boolean;
   installPath: string;
 }
 
-/** `fbs polish check`: exit 0 printing both rubric paths, 1 with a line and fix per problem, 2 when claude can't list plugins. */
+/** `fbs polish check`: exit 0 printing both rubric paths, fbs's own in place of each missing one, listed with its fix under `missing`; 2 when claude can't list plugins. */
 export function checkPolish(deps: PolishDeps, out: (s: string) => void, err: (s: string) => void): number {
   const listed = deps.pluginList();
   if (listed.code !== 0) {
@@ -71,27 +75,23 @@ export function checkPolish(deps: PolishDeps, out: (s: string) => void, err: (s:
   }
 
   const paths: Record<string, string> = {};
-  const problems: string[] = [];
+  const missing: { plugin: string; install: string }[] = [];
   for (const [name, { skill, install }] of Object.entries(RUBRICS)) {
     const installs = plugins.filter((p) => p.id.split("@")[0] === name);
     const enabled = installs.filter((p) => p.enabled === true);
-    const rubric = (p: Plugin) => join(p.installPath, "skills", skill, "SKILL.md");
-    const found = enabled.map(rubric).find((path) => existsSync(path));
-    if (found !== undefined) paths[name] = found;
-    else if (enabled.length > 0) problems.push(`error: missing rubric: ${rubric(enabled[0])}; run /plugin update ${enabled[0].id}, or reinstall it`);
-    else if (installs.length > 0) problems.push(`error: disabled plugin: ${installs[0].id}; run /plugin enable ${installs[0].id}`);
-    else problems.push(`error: missing plugin: ${name}; run ${install}`);
+    const found = enabled.map((p) => join(p.installPath, "skills", skill, "SKILL.md")).find((path) => existsSync(path));
+    paths[name] = found ?? FBS_RUBRIC;
+    if (found !== undefined) continue;
+    if (enabled.length > 0) missing.push({ plugin: name, install: `/plugin update ${enabled[0].id}, or reinstall it` });
+    else if (installs.length > 0) missing.push({ plugin: name, install: `/plugin enable ${installs[0].id}` });
+    else missing.push({ plugin: name, install });
   }
 
   if (plugins.some((p) => p.id.split("@")[0] === "ponytail" && p.enabled === true)) {
     const warning = modeWarning(deps);
     if (warning !== null) err(warning);
   }
-  if (problems.length > 0) {
-    for (const line of [...problems, "then /reload-plugins"]) out(line);
-    return 1;
-  }
-  out(JSON.stringify(paths));
+  out(JSON.stringify(missing.length > 0 ? { ...paths, missing } : paths));
   return 0;
 }
 
