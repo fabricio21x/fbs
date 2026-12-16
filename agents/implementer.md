@@ -22,7 +22,7 @@ Your prompt gives you:
 - the branch to work on, or, when you run in your own worktree, the base commit to start from; the test command; and the type-check command when the project has one;
 - on a fix round, the reviewer's blocking findings to fix and the task's commit, and nothing else.
 
-Read the task's part of the design and the files you'll touch before writing anything. Read `CLAUDE.md` and `.claude/rules/` when they exist: their conventions are rules.
+Read the task's part of the design and the files you'll touch before writing anything. Read `CLAUDE.md`, `AGENTS.md` and `.claude/rules/` when they exist: their conventions are rules.
 
 ## How you work
 

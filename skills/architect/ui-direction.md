@@ -6,7 +6,7 @@ Read this from architect step 7 when the feature has screens: anything a user se
 
 - A project design skill comes first: when the project has its own (for example a `<project>-design` skill, or `.claude/skills/*design*`), load it and follow it.
 - Load `impeccable` with the Skill tool for the product context. It designs from a `PRODUCT.md` (users, brand, tone, anti-references) and, when present, a `DESIGN.md` (colours, type, components). When its context loader script isn't at the path it names, read those two files directly.
-- `PRODUCT.md` missing or a placeholder: run its `teach` command. Its questions go to the user through `fbs:grilling`'s rules (the question UI when available); facts the spec and `CLAUDE.md` already hold are passed in, not asked again.
+- `PRODUCT.md` missing or a placeholder: run its `teach` command. Its questions go to the user through `fbs:grilling`'s rules (the question UI when available); facts the spec, `CLAUDE.md` and `AGENTS.md` already hold are passed in, not asked again.
 - `DESIGN.md` missing on a project that already has a UI: suggest its `document` command once; don't block on it.
 - Whatever `teach` or `document` writes (`PRODUCT.md`, `DESIGN.md`, a `CLAUDE.md` addition) is committed with the design in step 10.
 

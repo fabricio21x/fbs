@@ -28,7 +28,7 @@ Input, optional: a feature slug whose flows to add: $ARGUMENTS
 
 ## 2. Find out from the repo first
 
-Read `CLAUDE.md`, the README, `package.json` scripts (or the equivalent), env examples (`.env.example`), and the app's entry points. Work out:
+Read `CLAUDE.md`, `AGENTS.md`, the README, `package.json` scripts (or the equivalent), env examples (`.env.example`), and the app's entry points. Work out:
 
 - the launch command, the port or URL, and a readiness signal;
 - a health check;

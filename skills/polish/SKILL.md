@@ -35,7 +35,7 @@ Run every `fbs` command as its own Bash call, with nothing chained, piped or red
    - A lone `dirty:` line: show the files and ask once: ignore them locally (add them to `.git/info/exclude`) or set them aside (`git stash -u`, popped before this stage hands on). Then check again.
    - Anything else: say the feature has to pass verify before it's polished, and stop. Polish works only on a tree verify proved.
 5. The range is `$(git merge-base HEAD origin/<parent>)..HEAD`, or against the local `<parent>` when the repo has no remote. Say it in one line.
-6. Find the test command and the type-check command, when there is one (`CLAUDE.md`, `package.json` scripts or the equivalent), and run both in the foreground with a Bash `timeout`, per workspace or package when the root command hangs. Keep the failing tests as the baseline and quote both summary lines.
+6. Find the test command and the type-check command, when there is one (`CLAUDE.md`, `AGENTS.md`, `package.json` scripts or the equivalent), and run both in the foreground with a Bash `timeout`, per workspace or package when the root command hangs. Keep the failing tests as the baseline and quote both summary lines.
 
 ## 2. Review
 

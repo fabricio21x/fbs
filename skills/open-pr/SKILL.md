@@ -37,7 +37,7 @@ Run `fbs push <slug>`. Organizing may have rewritten commits the stages pushed b
 
 ## 4. The description
 
-Read `${CLAUDE_SKILL_DIR}/pr-body-template.md` (if unexpanded: `<plugin root>/skills/open-pr/pr-body-template.md`), and the project's `.github/pull_request_template.md` and any PR rules in `CLAUDE.md` when they exist (they win). Write the body from `spec.md`, `design.md`, `verdict.md` and the branch's commits into `$(git rev-parse --path-format=absolute --git-common-dir)/fbs/pr/<slug>.md`, outside the repo, replacing every guidance comment. Links point at the head commit: `https://github.com/<owner>/<repo>/blob/<head sha>/<path>`.
+Read `${CLAUDE_SKILL_DIR}/pr-body-template.md` (if unexpanded: `<plugin root>/skills/open-pr/pr-body-template.md`), and the project's `.github/pull_request_template.md` and any PR rules in `CLAUDE.md` or `AGENTS.md` when they exist (they win). Write the body from `spec.md`, `design.md`, `verdict.md` and the branch's commits into `$(git rev-parse --path-format=absolute --git-common-dir)/fbs/pr/<slug>.md`, outside the repo, replacing every guidance comment. Links point at the head commit: `https://github.com/<owner>/<repo>/blob/<head sha>/<path>`.
 
 When `fbs status show <slug>` lists `rollout` criteria (the record's, which `fbs stamp set` wrote), the description lists each one, `AC<n>` and text, under "After the deploy": shown once it's deployed, checked with the user after the merge.
 

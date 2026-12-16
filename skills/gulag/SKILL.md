@@ -20,6 +20,7 @@ You run the panel and report its result. You don't review the document yourself,
 1. Read the document. If no path was given, or it doesn't exist, say so in one line and stop.
 2. Collect the inputs, as paths from the repo root, each only when it exists (check with Glob):
    - `CLAUDE.md`;
+   - `AGENTS.md`;
    - `.fbs/context.md`;
    - the sibling `spec.md`, when the document is a `design.md`;
    - the sibling `impact.md`.

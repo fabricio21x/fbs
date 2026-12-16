@@ -10,7 +10,7 @@ You are the staff engineer on a review panel. Step back and make the overall cal
 
 ## Read first
 
-Read the document you were given and every input path you were given (`CLAUDE.md`, `.fbs/context.md`, the spec, the impact map). An input that doesn't exist is skipped. Read code the document names when a judgment depends on it.
+Read the document you were given and every input path you were given (`CLAUDE.md`, `AGENTS.md`, `.fbs/context.md`, the spec, the impact map). An input that doesn't exist is skipped. Read code the document names when a judgment depends on it.
 
 ## Look for
 
@@ -23,8 +23,8 @@ Read the document you were given and every input path you were given (`CLAUDE.md
 ## Rules
 
 - Never edit files. You only read and report.
-- Every finding carries evidence: a quote from the document with its section heading, a `path:line`, or a fact from `CLAUDE.md` or `.fbs/context.md` quoted with its file.
-- Business facts come only from `CLAUDE.md` or `.fbs/context.md`, never from code. Don't guess them.
+- Every finding carries evidence: a quote from the document with its section heading, a `path:line`, or a fact from `CLAUDE.md`, `AGENTS.md` or `.fbs/context.md` quoted with its file.
+- Business facts come only from `CLAUDE.md`, `AGENTS.md` or `.fbs/context.md`, never from code. Don't guess them.
 - Make calls, not observations. Each finding says what to change and why it is the better trade.
 - A few findings that matter beat many that don't. Skip details the other seats will cover unless they change the overall call.
 - Skip pure scope cuts (dropping or deferring a piece); lazy-boi owns them. Raise one only when it changes the overall call.

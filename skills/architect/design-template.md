@@ -40,7 +40,7 @@
 <!-- How the change reaches users, fitted to the project's real stage and citing the sourced fact it rests on. -->
 
 ## Facts
-<!-- One line per confirmed fact the design rests on: `- <fact> (<source>)`, the source being `CLAUDE.md`, `.fbs/context.md`, another file path (optionally `:line`), a URL, or `user, <YYYY-MM-DD>`, with nothing after the closing parenthesis and no parentheses inside it (the spec is `spec.md`); no checkbox, no nesting; `None` when there are none. -->
+<!-- One line per confirmed fact the design rests on: `- <fact> (<source>)`, the source being `CLAUDE.md`, `AGENTS.md`, `.fbs/context.md`, another file path (optionally `:line`), a URL, or `user, <YYYY-MM-DD>`, with nothing after the closing parenthesis and no parentheses inside it (the spec is `spec.md`); no checkbox, no nesting; `None` when there are none. -->
 
 ## Assumptions
 <!-- Only what nobody confirmed: `- [ ] <assumption>` while open, `- [x] <assumption> (user, <YYYY-MM-DD>)` once the user accepts it as an unknown; a confirmed one moves to Facts; `None` when there are none. -->

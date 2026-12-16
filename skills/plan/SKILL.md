@@ -52,7 +52,7 @@ The message that carries the first question round starts with this line:
 - If the input also proposes a *how* (a named method, schedule or flow), add one line right after the mode line: `**Set aside:** <the proposed how>. I'll work out the approach independently and compare both with you before we decide.`
 - Part of the what, not a how, so never set aside:
   - a need without a method ("a way to X");
-  - a provider or constraint already chosen in `CLAUDE.md` or the context (the payments provider, the market).
+  - a provider or constraint already chosen in `CLAUDE.md`, `AGENTS.md` or the context (the payments provider, the market).
 - A technology choice (stack, framework, hosting, data store, module structure, or the mechanism that runs the work: a cron job, a queue, a worker) is never plan's to decide, whoever proposes it. Instead of the set-aside line, write `**Technology:** <the proposal>. That's for /fbs:architect; I'll record it as your preference.` Record it as a fact (`- Prefers <the proposal> (user, <YYYY-MM-DD>)`). Never ask a technology question here.
 - Don't ask questions that tune the proposed how. Find the best how yourself; the comparison comes as one decision question once the what is settled (step 4).
 - The work is finding the best how as the user experiences it (the flow, the channel, the timing), structuring the idea, defining the goal and how success is measured.
@@ -99,7 +99,7 @@ Run the grilling skill on the input, passing the settled input and the mode. The
    - Acceptance criteria are `- [ ]` lines, each checkable.
    - Where a flow or a structure is easier to see than to read (the user's journey, the states something moves through), add a short mermaid diagram inside the section it explains. Never inside Facts, Assumptions or Open questions, which the gate reads line by line.
 5. **Gate sections, exact format,** one line each, no nesting or other markers:
-   - **Facts:** every business fact the spec rests on that is confirmed, `- <fact> (<source>)`, the source being `CLAUDE.md`, `.fbs/context.md`, another file path (optionally `:line`), a URL, or `user, <YYYY-MM-DD>`, with nothing after the closing parenthesis and no parentheses inside it. A fact goes here only from a source or the user's confirmation.
+   - **Facts:** every business fact the spec rests on that is confirmed, `- <fact> (<source>)`, the source being `CLAUDE.md`, `AGENTS.md`, `.fbs/context.md`, another file path (optionally `:line`), a URL, or `user, <YYYY-MM-DD>`, with nothing after the closing parenthesis and no parentheses inside it. A fact goes here only from a source or the user's confirmation.
    - **Assumptions:** only what nobody confirmed. `- [ ] <assumption>` while open; once the user explicitly accepts it as an unknown, `- [x] <assumption> (user, <YYYY-MM-DD>)`. When the user confirms it instead, it moves to Facts.
    - **Open questions:** `- <question>` lines.
    - A section with nothing in it is `None`; when you add a line to it, remove the `None`.

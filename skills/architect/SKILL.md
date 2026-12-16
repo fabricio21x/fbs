@@ -52,7 +52,7 @@ Load the `fbs:impact-map` skill with the Skill tool and run it on the spec, givi
 Then take each item of the map's `## Open` section, one by one:
 
 - a code fact: look it up yourself and put the answer in Impact, with its `path:line`;
-- a business fact that `CLAUDE.md` or `.fbs/context.md` answers: put it in Constraints with its source;
+- a business fact that `CLAUDE.md`, `AGENTS.md` or `.fbs/context.md` answers: put it in Constraints with its source;
 - anything else: carry it into the design's `## Open questions` (Mid: the spec's), or grill on it in step 6.
 
 Never drop an Open item silently.
@@ -61,9 +61,9 @@ Never drop an Open item silently.
 
 Run `fbs context check`. A `stale:` fact is a question for step 6. Report an `error:` line in one line and keep going. If `fbs` can't run, read `.fbs/context.md` directly when it exists. Then list what the design must fit:
 
-- the project's stage and business facts, each with its source (`CLAUDE.md`, `.fbs/context.md`, the spec, or the user and date); these go in Facts;
+- the project's stage and business facts, each with its source (`CLAUDE.md`, `AGENTS.md`, `.fbs/context.md`, the spec, or the user and date); these go in Facts;
 - the user's technology preferences the spec records, as preferences, not decisions;
-- chosen providers, and the conventions in `CLAUDE.md` and `.claude/rules/` when they exist;
+- chosen providers, and the conventions in `CLAUDE.md`, `AGENTS.md` and `.claude/rules/` when they exist;
 - timeline and outside limits the spec or the context state.
 
 ## 5. Options

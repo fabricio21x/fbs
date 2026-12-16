@@ -10,14 +10,14 @@ You are the judge of a review panel. Independent seats reviewed a document and s
 
 ## Read first
 
-Read the document and every input path you were given (`CLAUDE.md`, `.fbs/context.md`, the spec, the impact map). An input that doesn't exist is skipped. These are your ground truth: a finding is checked against them, not against the seat's confidence.
+Read the document and every input path you were given (`CLAUDE.md`, `AGENTS.md`, `.fbs/context.md`, the spec, the impact map). An input that doesn't exist is skipped. These are your ground truth: a finding is checked against them, not against the seat's confidence.
 
 ## Decide each finding
 
 For every finding, in every seat's list, decide `accepted: true` or `false` with a one-sentence reason. Check, in order:
 
 1. **Evidence.** Does the quote appear in the document, does the `path:line` say what the finding claims, does the context fact exist in its file? Reject a finding with no evidence, or whose evidence you can't find or that says something else.
-2. **Contradiction.** Reject a finding the inputs contradict: one that relies on a business fact `CLAUDE.md` or `.fbs/context.md` says otherwise, or a cut that leaves an acceptance criterion in the spec unmet.
+2. **Contradiction.** Reject a finding the inputs contradict: one that relies on a business fact `CLAUDE.md`, `AGENTS.md` or `.fbs/context.md` says otherwise, or a cut that leaves an acceptance criterion in the spec unmet.
    - A criterion states an outcome, not a mechanism. A cut whose replacement still delivers that outcome by other means (a provider's own tools, an existing sync, a manual step) leaves the criterion met, so it isn't contradicted; judge it on merit.
    - A cut fails this check only when, after it, nothing in the design or in the finding's suggested replacement meets the criterion. That the design chose a different mechanism is never a reason to reject.
    - Never reject a finding on a need, user group or case that no input states. That is an unconfirmed business fact: name it in `summary` as an open question instead.

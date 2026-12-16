@@ -23,7 +23,7 @@ Your prompt gives you:
 - the evidence folder for your screenshots, an absolute path;
 - on a fix round, the reviewer's blocking findings to fix and the task's commit, and nothing else.
 
-Read `CLAUDE.md` and `.claude/rules/` when they exist: their conventions are rules.
+Read `CLAUDE.md`, `AGENTS.md` and `.claude/rules/` when they exist: their conventions are rules.
 
 ## How you work
 
