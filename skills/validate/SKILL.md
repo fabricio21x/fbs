@@ -42,8 +42,13 @@ Create the evidence folder `$(git rev-parse --path-format=absolute --git-common-
 1. Launch the app as `.fbs/validation/README.md` says. If its port is already taken, check the server there runs this checkout; if you can't tell, stop and say so. Wait for readiness, run the health check, and sign in as Auth says: with a helper script or a dev-only bypass, never by typing credentials into a sign-in form. When Auth says the user signs in, ask them to and wait.
 2. For each criterion, follow its flow with stable selectors. At the end state, take a screenshot into the folder, and note the console errors and failed network requests seen during the flow.
 3. A criterion **passes** when the observed end state is what the criterion says. A console error or failed request that the flow didn't expect is a finding, even when the end state looks right.
-4. When a flow can't be driven (a selector is gone, a step needs a person), record it as **not driven**, with why. Never mark it passed.
-5. Run Cleanup, on every exit including a failure: close every page you opened in the browser tools (Chrome DevTools `close_page`, which leaves a browser's last page; Playwright `browser_close`), then stop the app. Close and stop only what you opened.
+4. **Probe** each driven criterion that loads or sends data, after its happy path, with at most three probes; skip a criterion with neither data nor input:
+   - the network offline, then slow (Chrome DevTools `emulate` with a network condition, such as offline or slow 3G; skip these two when your tools can't set one), each followed by setting the network back to no throttling;
+   - an empty or invalid input, where the flow takes one.
+
+   Look for a blank screen, a stuck spinner, an unhandled error or a lost input. When a probe shows one, run it again: it is a finding only when it happens both times, saved with a screenshot. A probe never fails a criterion; its findings are for the user to weigh.
+5. When a flow can't be driven (a selector is gone, a step needs a person), record it as **not driven**, with why. Never mark it passed.
+6. Run Cleanup, on every exit including a failure: set the network back to no throttling if a probe left it changed, close every page you opened in the browser tools (Chrome DevTools `close_page`, which leaves a browser's last page; Playwright `browser_close`), then stop the app. Close and stop only what you opened.
 
 Never write a secret's value into chat, `index.md` or a screenshot. Files a browser tool writes under the repo (such as `.playwright-mcp/`) are moved into the evidence folder; `git status --porcelain` must be empty when you finish.
 
@@ -64,10 +69,11 @@ Write `index.md` in the evidence folder:
 
 ## Findings
 - <console errors, failed requests, anything off, each with where it happened; or None>
+- <criterion, short>, probe <offline | slow | empty input | invalid input>: <what happened>, reproduced 2/2 (<screenshot file>)
 ```
 
 ## 5. End
 
-Report the evidence folder's path and each criterion's result. If the setup was wrong (a selector, a launch step), fix `.fbs/validation/README.md` and commit it unless git ignores it: a commit changes the tree, so validate again before verifying.
+Report the evidence folder's path, each criterion's result and each reproduced probe finding. If the setup was wrong (a selector, a launch step), fix `.fbs/validation/README.md` and commit it unless git ignores it: a commit changes the tree, so validate again before verifying.
 
 When every driven criterion passed, ask once (the question UI when available) whether to walk through the feature together first or go straight to verify, and continue into the one chosen (for a work unit, verify comes next through assemble, with the feature's slug). A failure is a change this stage found: run the change path for it (usually build level), continue into implement to fix it, and validate again after.
