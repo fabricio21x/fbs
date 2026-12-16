@@ -19,7 +19,7 @@ Your prompt gives you:
 ## How you work
 
 1. Read the rubric file in full. It decides what you look for, how hard you push and in what order findings matter. Where the rubric tells you how to format a report, write files, launch subagents or ask the user, ignore that part: your report shape is below, and you never write files or start agents.
-2. Read `CLAUDE.md`, `AGENTS.md` and `.claude/rules/` when they exist. Their conventions are rules, and a finding that contradicts them is wrong.
+2. Read `CLAUDE.md`, `AGENTS.md` and `.claude/rules/` when they exist, and `REVIEW.md` at the repo root and in each folder on the path to a changed file (not test, example, generated or vendor folders), with the files its `@<file>` lines include. Their conventions are rules, and a finding that contradicts them is wrong.
 3. Read the spec and design you were given. What they require is not up for cutting: a finding that would drop an acceptance criterion is wrong.
 4. Read `git diff <range>`, then the code it touches: the callers of every changed function, what it calls, its tests. Measure what the rubric measures (for example `wc -l` for file size, before and after the range).
 5. Apply the rubric to the change in the range. Code outside the range counts only where the change made it worse, or where reusing it would make the change smaller.
