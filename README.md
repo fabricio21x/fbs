@@ -21,7 +21,7 @@ Coding agents are good at writing code and bad at knowing what they don't know.
 
 Requirements:
 
-- Claude Code with plugin support.
+- Claude Code 2.1.323 or newer, the minimum the plugin declares.
 - [Bun](https://bun.sh) 1.3 or newer on `PATH`. The `fbs` CLI runs on it.
 - git.
 - The GitHub CLI `gh`, signed in, for the PR stages (`open-pr`, `camp-pr`, `land`).
