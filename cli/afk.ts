@@ -1006,12 +1006,12 @@ export function stopCheck(raw: string, fallbackCwd: string, now: number): StopDe
   }
 }
 
-// A shell such as a dev server may never exit, so only fbs's own that end and report count: the PR watcher and long afk commands.
+// A shell or monitor (a dev server, a log tail) may never exit, so only fbs's own commands that end and report count: the PR watcher and long afk commands.
 const WAKING_TASKS = ["subagent", "workflow", "teammate"];
 const WAKING_COMMAND = /\bfbs["']?\s+(watch-pr|afk\s+(check|start|final))\b/;
 
 function wakesSession(task: Record<string, unknown>): boolean {
-  return WAKING_TASKS.includes(String(task.type)) || (task.type === "shell" && typeof task.command === "string" && WAKING_COMMAND.test(task.command));
+  return WAKING_TASKS.includes(String(task.type)) || ((task.type === "shell" || task.type === "monitor") && typeof task.command === "string" && WAKING_COMMAND.test(task.command));
 }
 
 function readStopBlock(path: string): StopBlock | null {

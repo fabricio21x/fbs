@@ -940,6 +940,7 @@ describe("fbs afk stop-check", () => {
     ["the PR watcher in the background", (cwd: string) => stopInput(cwd, { background_tasks: [{ id: "t1", type: "shell", status: "running", description: "watch", command: "fbs watch-pr x --once" }] })],
     ["a check in the background", (cwd: string) => stopInput(cwd, { background_tasks: [{ id: "t4", type: "shell", status: "running", description: "check", command: '"${CLAUDE_PLUGIN_ROOT}/bin/fbs" afk check x' }] })],
     ["a final measurement in the background", (cwd: string) => stopInput(cwd, { background_tasks: [{ id: "t5", type: "shell", status: "running", description: "final", command: "fbs afk final x" }] })],
+    ["a monitor running a check", (cwd: string) => stopInput(cwd, { background_tasks: [{ id: "t6", type: "monitor", status: "running", description: "check", command: "fbs afk check x" }] })],
     ["a running subagent", (cwd: string) => stopInput(cwd, { background_tasks: [{ id: "t2", type: "subagent", status: "running", description: "review", agent_type: "reviewer" }] })],
     ["a scheduled wakeup", (cwd: string) => stopInput(cwd, { session_crons: [{ id: "c1", schedule: "*/5 * * * *", recurring: true, prompt: "go on" }] })],
   ])("lets the session stop on %s", (_, input) => {
@@ -958,9 +959,12 @@ describe("fbs afk stop-check", () => {
     expect(reason).toEndWith("A background shell won't wake you (bun run dev); stop it if you don't need it.");
   });
 
-  test("a background monitor doesn't let the session stop", () => {
+  test.each([
+    ["without a command", { server: "s", tool: "t" }],
+    ["running another command", { command: "tail -f dev.log" }],
+  ])("a background monitor %s doesn't let the session stop", (_, extra) => {
     const cwd = running();
-    const r = stopHook(cwd, stopInput(cwd, { background_tasks: [{ id: "t3", type: "monitor", status: "running", description: "logs", server: "s", tool: "t" }] }));
+    const r = stopHook(cwd, stopInput(cwd, { background_tasks: [{ id: "t3", type: "monitor", status: "running", description: "logs", ...extra }] }));
     expect(r.json()).toMatchObject({ decision: "block" });
   });
 
