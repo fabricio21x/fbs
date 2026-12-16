@@ -20,7 +20,7 @@ Run every `fbs` command as its own Bash call, with nothing chained, piped or red
 
 **Keep going.** Never ask the user to type a command. When this stage is done and nothing is pending (an approval, a decision, a blocker), say in one line what you're starting and continue into the next stage yourself: read its SKILL.md under `<plugin root>/skills/` with the Read tool and follow it, with the slug and the plugin root.
 
-**Ask with the question UI.** Every question to the user, approvals and go-aheads included, goes through the AskUserQuestion tool when it is available, with what the user needs to answer shown in the chat right before it (`fbs:grilling`'s rules). Plain text only when the answer can't be options, without the tool, or while background work is live.
+**Ask with the question UI.** Every question to the user, approvals and go-aheads included, goes through the AskUserQuestion tool when it is available, with what the user needs to answer shown in the chat right before it (`fbs:grilling`'s rules). Plain text only when the answer can't be options, or without the tool.
 
 **Background work never parks the turn.** End a turn waiting on background work only when something will wake you: camp's watcher, or an agent's or command's completion notification. A command that hangs never notifies, so a test suite or a build runs in the foreground with a Bash `timeout`; a server starts in the background and is never waited on. On a hang or a timeout, say so and change strategy; never restart the same command and wait again.
 
