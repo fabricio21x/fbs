@@ -56,7 +56,7 @@ fbs treats three kinds of knowledge differently.
 | Kind | Example | Where it comes from |
 |---|---|---|
 | Code facts | "Which modules read `account.plan`?" | The agent looks it up. It never asks you. |
-| Business facts | "How many customers are in production?" | `CLAUDE.md` or `.fbs/context.md`; when missing or stale, the agent asks you. Never inferred from code. |
+| Business facts | "How many customers are in production?" | `CLAUDE.md`, `AGENTS.md` or `.fbs/context.md`; when missing or stale, the agent asks you. Never inferred from code. |
 | Decisions | "Ship behind a flag or all at once?" | You, with the agent's recommendation. |
 
 A fact with a source is a fact. Anything nobody confirmed is an assumption, and stays one until you confirm it (it becomes a fact) or accept it as an unknown.
@@ -65,7 +65,7 @@ A fact with a source is a fact. Anything nobody confirmed is an assumption, and 
 
 ## Approvals and gates
 
-- **The gate** (`fbs status gate`) is a strict allow-list over a spec or design. Every line under Facts needs a source (`CLAUDE.md`, `.fbs/context.md`, a file path, a URL, or `user, <date>`). An assumption passes only once you accepted it as an unknown. Open questions must be `None`. A missing or empty section blocks too. A big design's work units are checked against the spec: every acceptance criterion covered by exactly one unit.
+- **The gate** (`fbs status gate`) is a strict allow-list over a spec or design. Every line under Facts needs a source (`CLAUDE.md`, `AGENTS.md`, `.fbs/context.md`, a file path, a URL, or `user, <date>`). An assumption passes only once you accepted it as an unknown. Open questions must be `None`. A missing or empty section blocks too. A big design's work units are checked against the spec: every acceptance criterion covered by exactly one unit.
 - **Approvals** (`fbs status approve`) run the gate first, record your words verbatim, and are bound to the document's sha256. Editing an approved document makes its approval stale until you approve it again.
 - **Who approves what.** You always approve the spec, explicitly: an `Approve` in the question UI or your own words. You approve a new feature's design. The agent may approve a design amendment only when it follows from a spec change you just approved, adds no module, data shape or outside integration, touches nothing in payments, auth, permissions or personal data, and leaves no question open; the record says the agent approved it and why.
 - **Approvals cascade.** A new spec approval clears the design approval. Any new approval clears the verify stamp.

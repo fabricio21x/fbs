@@ -46,7 +46,7 @@ fbs has three kinds of skills and a set of agents.
 
 | Principle | The rule | Loaded by |
 |---|---|---|
-| `principle-check-the-facts` | Never build on a business fact nobody confirmed. Facts come from `CLAUDE.md`, `.fbs/context.md` or you, never from code | plan, architect, the lazy-boi seat |
+| `principle-check-the-facts` | Never build on a business fact nobody confirmed. Facts come from `CLAUDE.md`, `AGENTS.md`, `.fbs/context.md` or you, never from code | plan, architect, the lazy-boi seat |
 | `principle-smallest-change` | The smallest change and the simplest structure; bias to deletion. Cuts abstractions with one caller and machinery for scale the facts don't show | architect, implement, polish, implementer, unslopper, the lazy-boi seat |
 | `principle-model-the-domain` | Name the data shape first; encode the domain in one structure (a type, a state machine, a table keyed by kind) instead of scattered conditionals | architect, implementer |
 | `principle-test-behavior` | A test asserts the behaviour a requirement asks for, through the public surface, and would fail on a real defect | tdd, implementer, reviewer |
@@ -99,7 +99,7 @@ Runs once the spec is settled (big: approved; mid: passes the gate). It runs the
 
 ### gulag
 
-Adversarial review of a spec or design. Five seats (pessimist, security, lazy-boi, code-purist, staff-engineer) review a design in parallel; a mid spec gets three, and the security seat is never dropped. A judge then accepts or rejects every finding with a reason. It runs as the `fbs:panel` Claude Code workflow, with parallel agent calls as the fallback. It reads the document plus `CLAUDE.md`, `.fbs/context.md`, the spec and the impact map. It never approves anything; architect or the change path applies its outcome.
+Adversarial review of a spec or design. Five seats (pessimist, security, lazy-boi, code-purist, staff-engineer) review a design in parallel; a mid spec gets three, and the security seat is never dropped. A judge then accepts or rejects every finding with a reason. It runs as the `fbs:panel` Claude Code workflow, with parallel agent calls as the fallback. It reads the document plus `CLAUDE.md`, `AGENTS.md`, `.fbs/context.md`, the spec and the impact map. It never approves anything; architect or the change path applies its outcome.
 
 ### implement
 

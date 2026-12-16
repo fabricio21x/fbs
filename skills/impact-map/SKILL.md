@@ -17,7 +17,7 @@ Find every part of the project a change touches, before anyone designs it. A con
 
 1. Read `CLAUDE.md` and `AGENTS.md` at the project root when they exist, then those of each workspace the change starts in and the feature doc it points to.
 2. Note the repo layout: the workspaces, and where generated code lives (API clients, API types, migrations).
-3. Locate where the change starts with Grep and Glob, and Read only those files. Never list the whole repo (`**/*`); take the layout from those files. Finding the consumers is the explorers' job, not yours.
+3. Locate where the change starts with Grep and Glob, and Read only those files. Never list the whole repo (`**/*`); take the layout from the `CLAUDE.md` and `AGENTS.md` files. Finding the consumers is the explorers' job, not yours.
 4. List the key identifiers the change touches, each with its `path:line`:
    - types, functions, constants and their exported names;
    - tables, columns and the string values stored in them;
