@@ -45,7 +45,7 @@ Refuse when it needs a data migration, a new dependency or technology, an infra,
 
 ## 3. Preflight
 
-Run `fbs afk preflight`. Its JSON says whether the user's Claude settings deny `gh pr merge` (`merge_denied`) and pushes to the default branch (`push_denied`), and whether GitHub protects that branch (`branch_protected`, `null` when it couldn't tell). Anything false or null is a warning for the approval: carry each one, with the exact lines from `suggest` as a `permissions.deny` snippet for `~/.claude/settings.json`, and "turn on branch protection for `<branch>`" when it isn't protected. It warns, it never blocks.
+Run `fbs afk preflight`. Its JSON says whether the user's Claude settings deny `gh pr merge` (`merge_denied`) and pushes to the default branch (`push_denied`), and whether GitHub protects that branch (`branch_protected`, `null` when it couldn't tell). Anything false or null is a warning for the approval: carry each one, with the exact lines from `suggest` as a `permissions.deny` snippet for `~/.claude/settings.json`, and "turn on branch protection for `<branch>`" when it isn't protected. When `deny_instead_of_prompting` is false, warn that a permission prompt pauses the run until the user answers, and that starting the afk session with `claude --settings '{"permissions":{"denyInsteadOfPrompting":true}}'` (it combines with `claude -w`) denies such calls instead; never suggest setting it in `~/.claude/settings.json`, which changes every session. It warns, it never blocks.
 
 ## 4. Feature and branch
 
@@ -92,7 +92,7 @@ Show the whole run in the chat:
 **Scope:** <globs>
 **Protected:** <globs>; left out on purpose: <tests the goal changes, or none>
 **Budgets:** <n> iterations, stop after <n> discards in a row, <n> s per check, judge at most $<usd> a call (worst case $<judged checks × usd × (1 + 2 × maxIterations + 2)>: the baseline, two votes per iteration, two at the end)
-**Safety:** <preflight is clean, or each warning with the lines to add>
+**Safety:** <preflight is clean, or each warning with the lines to add or the `claude --settings` start>
 **Never:** merge, deploy, touch production or its data, add dependencies or migrations, edit the protected files or the checks.
 **While it runs:** this session keeps itself going (a Stop hook), and messages you send in it are folded back into the loop until the run stops. `/bg` moves it to the background. Your checkout stays on `<branch>` until then.
 ```
