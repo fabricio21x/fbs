@@ -106,7 +106,7 @@ For `branch --types`, `test/`, `docs/`, `build/` and `style/` branches count as 
 
 | Command | What it does |
 |---|---|
-| `afk preflight [--force]` | Whether merges and default-branch pushes are denied in your settings, and whether the branch is protected |
+| `afk preflight [--force]` | Whether merges and default-branch pushes are denied in your settings, whether the branch is protected, and whether your user settings set `denyInsteadOfPrompting` |
 | `afk start <slug> --spec <file> [--session <id>] [--restart]` | Records a run from its JSON spec and measures the baseline; binds it to the session |
 | `afk check <slug>` | Runs afk-guard and every check on HEAD; prints `kept`, `discarded` (and resets), `held` or `stopped` |
 | `afk show <slug>` | The run and a summary, or `none` when the slug has no run |

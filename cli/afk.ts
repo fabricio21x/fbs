@@ -989,7 +989,7 @@ export function stopCheck(raw: string, fallbackCwd: string, now: number): StopDe
     const tasks = Array.isArray(input.background_tasks) ? input.background_tasks.filter(isObject) : [];
     const crons = Array.isArray(input.session_crons) ? input.session_crons : [];
     if (crons.length > 0 || tasks.some(wakesSession)) return { block: null, note: `afk run ${run.slug}: a background task or wakeup will wake the session` };
-    const shells = tasks.filter((t) => t.type === "shell").map((t) => String(t.command ?? t.description ?? t.id));
+    const idleTasks = tasks.filter((t) => t.type === "shell" || t.type === "monitor").map((t) => String(t.command ?? t.description ?? t.id));
     const log = readLog(commonDir, run.slug);
     const path = join(afkRoot(commonDir), `${run.slug}.stopblock`);
     const last = readStopBlock(path);
@@ -999,7 +999,7 @@ export function stopCheck(raw: string, fallbackCwd: string, now: number): StopDe
     }
     const block: StopBlock = { start: run.start.at, rows: log.length };
     writeFileSync(path, `${JSON.stringify(block)}\n`);
-    const idle = shells.length === 0 ? "" : ` A background shell won't wake you (${shells.join("; ")}); stop it if you don't need it.`;
+    const idle = idleTasks.length === 0 ? "" : ` A background task won't wake you (${idleTasks.join("; ")}); stop it if you don't need it.`;
     return { block: `${continueReason(run, log.at(-1))}${idle}`, note: null };
   } catch {
     return LET_STOP;

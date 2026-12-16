@@ -950,13 +950,13 @@ describe("fbs afk stop-check", () => {
     expect(existsSync(stopBlock(cwd))).toBe(false);
   });
 
-  test("a background shell that won't wake the session doesn't let it stop, and the reason names it", () => {
+  test("a background shell or monitor that won't wake the session doesn't let it stop, and the reason names each", () => {
     const cwd = running();
     const dev = { id: "t1", type: "shell", status: "running", description: "dev server", command: "bun run dev" };
     const r = stopHook(cwd, stopInput(cwd, { background_tasks: [dev, { id: "t3", type: "monitor", status: "running", description: "logs" }] }));
     const { decision, reason } = r.json() as { decision: string; reason: string };
     expect(decision).toBe("block");
-    expect(reason).toEndWith("A background shell won't wake you (bun run dev); stop it if you don't need it.");
+    expect(reason).toEndWith("A background task won't wake you (bun run dev; logs); stop it if you don't need it.");
   });
 
   test.each([

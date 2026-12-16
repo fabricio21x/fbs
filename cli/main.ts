@@ -356,7 +356,7 @@ const USAGE = [
   "  afk resume <slug>         log a new pickup of a running run and rebind it to $CLAUDE_CODE_SESSION_ID; prints the run",
   "  afk final <slug>          measure a met run's HEAD after the final review: afk-guard and every check, both votes;",
   "                            records it and writes verify's evidence index; prints one JSON line",
-  "  afk preflight [--force]   report whether merges and default-branch pushes are denied and the branch is protected",
+  "  afk preflight [--force]   report whether merges and default-branch pushes are denied, the branch is protected and prompts are denied",
   "  afk stop-check            Stop hook entry: keep this session's running afk run going; never blocks on a failure",
   "  polish check              which rubrics /fbs:polish runs: prints {\"ponytail\":<path>,\"thermos\":<path>}, the absolute",
   "                            paths of their SKILL.md rubrics when ponytail@* and thermos@* are enabled with the file",
