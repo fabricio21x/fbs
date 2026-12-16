@@ -27,7 +27,7 @@ function commitFile(cwd: string, path: string, content: string): void {
 }
 
 /** A clone whose origin is a GitHub URL that git rewrites to a local bare repo, with feature booking recorded. */
-function setup(screenshots: "off" | "branch" | null = "branch"): { work: string; origin: string } {
+function setup(screenshots: "off" | "branch" | null = "branch", url = GITHUB_URL): { work: string; origin: string } {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "fbs-evidence-")));
   dirs.push(root);
   const origin = join(root, "origin.git");
@@ -36,8 +36,8 @@ function setup(screenshots: "off" | "branch" | null = "branch"): { work: string;
   git(root, "init", "-q", "-b", "feature/booking", work);
   git(work, "config", "user.name", "alex");
   git(work, "config", "user.email", "alex@example.com");
-  git(work, "remote", "add", "origin", GITHUB_URL);
-  git(work, "config", `url.${origin}.insteadOf`, GITHUB_URL);
+  git(work, "remote", "add", "origin", url);
+  git(work, "config", `url.${origin}.insteadOf`, url);
   commitFile(work, "src/app.ts", "export const app = 1;\n");
   if (screenshots !== null) commitFile(work, ".fbs/config.json", JSON.stringify({ pr: { screenshots } }));
   expect(fbs(work, "status", "init", "booking", "--size", "tiny").code).toBe(0);
@@ -53,12 +53,16 @@ function fbs(cwd: string, ...args: string[]) {
 
 /** Validate's evidence folder for `tree`, with an index naming each screenshot under its criterion. */
 function evidence(work: string, folder: string, tree: string, shots: Record<string, string>, extra: Record<string, string> = {}): void {
+  const criteria = Object.entries(shots).map(([file, criterion]) => `- [x] ${criterion}: seen as specified (${file})`);
+  evidenceIndex(work, folder, tree, criteria, { ...Object.fromEntries(Object.keys(shots).map((file) => [file, `png bytes of ${file}`])), ...extra });
+}
+
+/** An evidence folder for `tree` whose index carries `criteria` as written, holding `files`. */
+function evidenceIndex(work: string, folder: string, tree: string, criteria: string[], files: Record<string, string>): void {
   const dir = join(git(work, "rev-parse", "--path-format=absolute", "--git-common-dir"), "fbs", "evidence", "booking", folder);
   mkdirSync(dir, { recursive: true });
-  const criteria = Object.entries(shots).map(([file, criterion]) => `- [x] ${criterion}: seen as specified (${file})`);
   writeFileSync(join(dir, "index.md"), ["# Validation: booking", `- Tree: ${tree}`, "- Commit: 0123456789ab", "- Date: 2026-12-16 10:30", "", "## Criteria", ...criteria, "", "## Findings", "- None", ""].join("\n"));
-  for (const file of Object.keys(shots)) writeFileSync(join(dir, file), `png bytes of ${file}`);
-  for (const [file, content] of Object.entries(extra)) writeFileSync(join(dir, file), content);
+  for (const [file, content] of Object.entries(files)) writeFileSync(join(dir, file), content);
 }
 
 const headTree = (work: string) => git(work, "rev-parse", "HEAD^{tree}");
@@ -148,6 +152,89 @@ test("without evidence for the current tree, or with no PNG in it, it refuses an
   expect(noPng.code).toBe(1);
   expect(noPng.out.join("\n")).toContain("no PNG screenshot");
   expect(onOrigin(origin, "branch", "--list")).toBe("");
+});
+
+test("an ssh github.com origin gets the same github.com URLs", () => {
+  for (const url of ["git@github.com:acme/deskly.git", "ssh://git@github.com/acme/deskly"]) {
+    const { work, origin } = setup("branch", url);
+    const tree = headTree(work);
+    evidence(work, "2026-12-16-1030", tree, { "form.png": "The booking form lists free slots" });
+    const r = fbs(work, "pr", "evidence", "booking");
+    expect(r.err).toEqual([]);
+    expect(r.json().files[0].url).toBe(`https://github.com/acme/deskly/blob/fbs-evidence/booking/${tree.slice(0, 12)}/form.png?raw=true`);
+    expect(onOrigin(origin, "ls-tree", "-r", "--name-only", "fbs-evidence")).toContain("form.png");
+  }
+});
+
+test("an origin off github.com is refused before anything is fetched or pushed", () => {
+  for (const url of ["https://github.acme.com/acme/deskly.git", "git@github.acme.com:acme/deskly.git", "https://gitlab.com/acme/deskly.git"]) {
+    const { work, origin } = setup("branch", url);
+    evidence(work, "2026-12-16-1030", headTree(work), { "form.png": "The booking form lists free slots" });
+    const r = fbs(work, "pr", "evidence", "booking");
+    expect(r.code).toBe(1);
+    expect(r.out.join("\n")).toStartWith("refused: screenshots need a github.com origin");
+    expect(onOrigin(origin, "branch", "--list")).toBe("");
+  }
+});
+
+test("only the PNGs a passed criterion names are pushed, each under its criterion", () => {
+  const { work, origin } = setup();
+  const tree = headTree(work);
+  evidenceIndex(
+    work,
+    "2026-12-16-1030",
+    tree,
+    ["- [x] AC2: form lists slots: seen (form.png, booking done.png)", "- [ ] AC3: an error shows: not seen (error.png)", "- [x] AC4: no console errors: none (console.txt)"],
+    { "form.png": "f", "booking done.png": "d", "error.png": "e", "stray.png": "s", "console.txt": "none" },
+  );
+  const r = fbs(work, "pr", "evidence", "booking");
+  expect(r.err).toEqual([]);
+  const prefix = `booking/${tree.slice(0, 12)}`;
+  expect(r.json().files.map(({ path, criterion }: { path: string; criterion: string }) => [path, criterion])).toEqual([
+    [`${prefix}/booking done.png`, "AC2: form lists slots"],
+    [`${prefix}/form.png`, "AC2: form lists slots"],
+  ]);
+  expect(onOrigin(origin, "ls-tree", "-r", "--name-only", "fbs-evidence").split("\n")).toEqual([`${prefix}/booking done.png`, `${prefix}/form.png`]);
+});
+
+test("a newer index that names no PNG, such as afk's, doesn't hide an older one that does", () => {
+  const { work, origin } = setup();
+  const tree = headTree(work);
+  evidence(work, "2026-12-16-1030", tree, { "form.png": "The booking form lists free slots" });
+  evidenceIndex(work, "afk-2026-12-16-1200", tree, ["- [x] suite passes: 12 pass"], {});
+  expect(fbs(work, "pr", "evidence", "booking").code).toBe(0);
+  expect(onOrigin(origin, "ls-tree", "-r", "--name-only", "fbs-evidence")).toBe(`booking/${tree.slice(0, 12)}/form.png`);
+});
+
+test("evidence for a tree that differs only under .fbs/ still counts", () => {
+  const { work, origin } = setup();
+  evidence(work, "2026-12-16-1030", headTree(work), { "form.png": "The booking form lists free slots" });
+  commitFile(work, ".fbs/context.md", "# Context\n");
+  expect(fbs(work, "pr", "evidence", "booking").code).toBe(0);
+  expect(onOrigin(origin, "ls-tree", "-r", "--name-only", "fbs-evidence")).toContain("form.png");
+});
+
+test("the screenshots are stored byte for byte, without the repo's clean filters", () => {
+  const { work, origin } = setup();
+  git(work, "config", "filter.shout.clean", "tr a-z A-Z");
+  writeFileSync(join(work, ".git", "info", "attributes"), "* filter=shout\n");
+  const tree = headTree(work);
+  evidence(work, "2026-12-16-1030", tree, { "form.png": "The booking form lists free slots" });
+  expect(fbs(work, "pr", "evidence", "booking").code).toBe(0);
+  expect(onOrigin(origin, "show", `fbs-evidence:booking/${tree.slice(0, 12)}/form.png`)).toBe("png bytes of form.png");
+});
+
+test("the evidence commit skips CI and its push skips the repo's pre-push hook", () => {
+  const { work, origin } = setup();
+  const hooks = join(work, ".git", "fbs-test-hooks");
+  mkdirSync(hooks, { recursive: true });
+  writeFileSync(join(hooks, "pre-push"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+  git(work, "config", "core.hooksPath", hooks);
+  evidence(work, "2026-12-16-1030", headTree(work), { "form.png": "The booking form lists free slots" });
+  const r = fbs(work, "pr", "evidence", "booking");
+  expect(r.err).toEqual([]);
+  expect(r.code).toBe(0);
+  expect(onOrigin(origin, "log", "-1", "--format=%s", "fbs-evidence")).toContain("[skip ci]");
 });
 
 test("the help lists pr evidence", () => {

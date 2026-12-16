@@ -203,13 +203,14 @@ export type PushOutcome = "pushed" | "forced" | "rejected";
 
 /**
  * Push `commit` to origin's `branch`, never prompting for credentials. With `lease`, origin's branch
- * is overwritten only while it is at that commit. "rejected" when origin's branch has commits the push would drop
+ * is overwritten only while it is at that commit; `noVerify` skips the pre-push hook. "rejected" when origin's branch has commits the push would drop
  * or isn't at `lease`; any other failure is thrown.
  */
-export function pushBranch(cwd: string, branch: string, commit: string, lease: string | null): PushOutcome {
+export function pushBranch(cwd: string, branch: string, commit: string, lease: string | null, { noVerify = false } = {}): PushOutcome {
   const ref = `refs/heads/${branch}`;
   const force = lease === null ? [] : [`--force-with-lease=${ref}:${lease}`];
-  const result = runGit(cwd, ["push", "--porcelain", ...force, "origin", `${commit}:${ref}`], { ...C_LOCALE, GIT_TERMINAL_PROMPT: "0" });
+  const verify = noVerify ? ["--no-verify"] : [];
+  const result = runGit(cwd, ["push", "--porcelain", ...verify, ...force, "origin", `${commit}:${ref}`], { ...C_LOCALE, GIT_TERMINAL_PROMPT: "0" });
   const lines = result.stdout.split("\n");
   if (!result.ok) {
     if (lines.some((line) => /^!\t[^\t]*\t\[rejected\]/.test(line))) return "rejected";
@@ -494,7 +495,7 @@ export function updateRef(cwd: string, ref: string, commit: string, old: string)
 
 /**
  * A new commit of `parent`'s tree (none: an empty one) with `files` added or replaced, each a repo path and the file on
- * disk to take it from; `parent` itself when that changes nothing. Built in a temporary index, so this checkout's index,
+ * disk to take it from, stored byte for byte without clean filters; `parent` itself when that changes nothing. Built in a temporary index, so this checkout's index,
  * work tree and HEAD are never touched.
  */
 export function commitFiles(cwd: string, parent: string | null, files: { path: string; source: string }[], message: string): string {
@@ -507,7 +508,7 @@ export function commitFiles(cwd: string, parent: string | null, files: { path: s
   };
   try {
     step(parent === null ? ["read-tree", "--empty"] : ["read-tree", parent]);
-    for (const { path, source } of files) step(["update-index", "--add", "--cacheinfo", `100644,${step(["hash-object", "-w", "--", source])},${path}`]);
+    for (const { path, source } of files) step(["update-index", "--add", "--cacheinfo", `100644,${step(["hash-object", "-w", "--no-filters", "--", source])},${path}`]);
     const tree = step(["write-tree"]);
     if (parent !== null && tree === commitTree(cwd, parent)) return parent;
     return step(["commit-tree", tree, ...(parent === null ? [] : ["-p", parent]), "-m", message]);

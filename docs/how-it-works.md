@@ -202,7 +202,7 @@ Each key comes from the first that sets it: the repo's file, then the block for 
 | `verify.ciWorkflows` | unset | The workflow names whose runs count; required when `verify.ciEvidence` is `true` |
 | `docs.store` | unset | `"tracked"` commits the feature's documents; `"local"` keeps them on this machine, adding the features folder to `.git/info/exclude` when git doesn't ignore it. Unset: local when git ignores the folder, else tracked, and plan asks once. When it says tracked but git ignores the folder, git wins and `fbs config show` warns |
 | `docs.publish` | unset | `{"kind": "none"}`, or `{"kind": "<tool>", "parent": "<page, space or folder link or id>"}` with a tool such as `notion`, `confluence` or `google-docs`: where the documents are mirrored. Unset: nothing is published, and plan asks once a tool is connected |
-| `pr.screenshots` | unset | `"branch"` pushes validate's screenshots to an `fbs-evidence` branch on origin and shows them in the PR description; `"off"` doesn't. Unset: off, and open-pr asks once when the feature has screenshots |
+| `pr.screenshots` | unset | `"branch"` pushes validate's screenshots to an `fbs-evidence` branch on a github.com origin and shows them in the PR description; `"off"` doesn't. Unset: off, and open-pr asks once when the feature has screenshots |
 | `afk.migrations`, `afk.infra`, `afk.checkConfig` | built-in globs | Extra globs for autopilot's migration, infra and check-config flags |
 | `afk.deny` | none | Extra commands the guard denies during an autopilot run (deploy CLIs, say) |
 

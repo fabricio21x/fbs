@@ -215,13 +215,16 @@ export function originOwner(cwd: string): string | null {
   return originRepo(cwd)?.owner ?? null;
 }
 
-/** The owner and repo name in origin's URL, as `acme-co` and `app` in `git@github.com:acme-co/app.git`; null without them. */
-export function originRepo(cwd: string): { owner: string; name: string } | null {
+/**
+ * The host, owner and repo name in origin's URL, as `github.com`, `acme-co` and `app` in `git@github.com:acme-co/app.git`;
+ * null without them.
+ */
+export function originRepo(cwd: string): { host: string; owner: string; name: string } | null {
   const url = remoteUrl(cwd, "origin");
   if (url === null || /^file:/i.test(url)) return null;
-  const path = /^[a-z][a-z0-9+.-]*:\/\/[^/]+\/(.*)$/i.exec(url)?.[1] ?? /^(?:[^@/]+@)?[^:/]+:(.*)$/.exec(url)?.[1];
-  const segments = path?.split("/").filter((segment) => segment !== "") ?? [];
-  return segments.length >= 2 ? { owner: segments[0], name: segments[1].replace(/\.git$/, "") } : null;
+  const parts = /^[a-z][a-z0-9+.-]*:\/\/(?:[^@/]+@)?(\[[^\]]*\]|[^/:]+)(?::\d*)?\/(.*)$/i.exec(url) ?? /^(?:[^@/]+@)?([^:/]+):(.*)$/.exec(url);
+  const segments = parts?.[2].split("/").filter((segment) => segment !== "") ?? [];
+  return parts !== null && segments.length >= 2 ? { host: parts[1].toLowerCase(), owner: segments[0], name: segments[1].replace(/\.git$/, "") } : null;
 }
 
 export type ConfigLevel = "repo" | "owner" | "user";
