@@ -13,7 +13,7 @@ Plugin root: `${CLAUDE_PLUGIN_ROOT}` (if this shows unexpanded, use the plugin r
 
 Input: the path to the `design.md` or `spec.md` given in the arguments or by the calling skill: $ARGUMENTS
 
-A **rerun** is a review of a document the panel reviewed before: the caller also gives the previous `Gulag outcome` and what changed since (the sections, and why). Without both, or when the previous outcome holds no decisions (the panel or its judge failed), it's a first review. On a rerun, every judge call (the workflow's and each Agent call below) gets that outcome and what changed; the seats never do.
+A **rerun** is a review of a document the panel reviewed before: the caller also gives the previous `Gulag outcome` and what changed since (the sections, and why). Without both, or when the previous outcome holds no decisions or names a `Missing:` seat (the panel, a seat or its judge failed), it's a first review. On a rerun, every judge call (the workflow's and each Agent call below) gets that outcome and what changed; the seats never do.
 
 You run the panel and report its result. You don't review the document yourself, and you don't decide the findings: the seats and the judge do.
 
@@ -37,11 +37,11 @@ You run the panel and report its result. You don't review the document yourself,
 
 Never drop the security seat: payments, auth, permissions and personal data always get it.
 
-**A rerun** takes, from that row, only the seats whose lens the change touches, plus security and any seat missing from the previous outcome, always:
+**A rerun** takes, from that row, only the seats whose lens the change touches, plus security, always:
 
 | Seat | Its lens is touched when the change moves |
 |---|---|
-| `pessimist` | a flow, an external call, a job, a write, retries or ordering |
+| `pessimist` | a flow, an external call, a job, a write, a data shape, retries or ordering |
 | `lazy-boi` | scope: a piece, a mechanism or a dependency added, or a cut undone |
 | `code-purist` | the file map, module boundaries, test seams or a project convention |
 | `staff-engineer` | the recommended option, a data shape, a hard-to-undo decision, data ownership or the work units |
@@ -100,7 +100,7 @@ Write one final message with all of this, in order:
    - Decision is `accepted` or `rejected`, exactly as the judge decided, with the judge's reason.
    - A finding the judge left out is `undecided`, with the reason `the judge didn't decide it`.
    - Shorten a long claim, but keep what it says.
-   - On a rerun, a finding the judge carried over shows its Decision as `rejected (carried over)`. Then, under `**Earlier findings**`, a second table in the same columns lists every earlier finding on a section the change didn't touch that no seat raised again, with its earlier id, decision and reason, so earlier ids never mix with this run's. An earlier finding on a changed section that its seat didn't raise again is gone.
+   - On a rerun, a finding the judge carried over shows its Decision as `rejected (carried over)`. Then, under `**Earlier findings**`, a second table in the same columns lists every earlier finding on a section the change didn't touch that no seat raised again, with its earlier id as the outcome writes it (dated, such as `2026-12-16/pessimist-1`), decision and reason, so earlier ids never mix with this run's. An earlier finding on a changed section that its seat didn't raise again is gone.
 3. **`## Changes to the design`** (or `## Changes to the spec`): the verdict's `changes`, numbered, each with its finding ids. `None` only when the judge ran and `changes` is empty.
 4. **Judge's summary:** `**Judge's summary:** <the verdict's summary>`, then every open question it names, one `- Open question: <question>` line each. Never drop them: they are decisions the user still owes.
 5. **Uniform verdict**, only when `uniform` is true: `**Uniform verdict:** the judge <accepted|rejected> every finding decided this time.` A uniform verdict is a warning sign; say so in the same line.
