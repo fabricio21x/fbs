@@ -29,7 +29,6 @@ Work through these in order. The first ones usually delete the most.
 - A rewrite that moves complexity around without removing any.
 - A cut that drops behaviour the spec or design asks for, or a test that guards it.
 - Code outside the range, unless the change made it worse or reusing it would make the change smaller.
-- A comment that names a shortcut and its limit: that is a decision.
 
 ## Each finding
 

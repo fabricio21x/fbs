@@ -27,7 +27,7 @@ Run every `fbs` command as its own Bash call, with nothing chained, piped or red
 
 1. Run `fbs polish check`.
    - Exit 2: report the error and stop.
-   - Exit 0: take the two rubric paths from its JSON. For each plugin under `missing`, say once that fbs's simplicity rubric stands in for it and that `<install>`, then `/reload-plugins`, brings it back. Never install or enable a plugin yourself. Show a `warning:` line once, and go on.
+   - Exit 0: take the two rubric paths from its JSON. For each plugin under `missing`, say once, in the message that ends this stage (a stop, or the header of the settle overview), that fbs's simplicity rubric stands in for it and that `<install>`, then `/reload-plugins`, brings it back. Never install or enable a plugin yourself. Show a `warning:` line once, and go on.
 2. The slug is the one given. With none, take the feature whose recorded branch is the current branch: for each slug `fbs status list` prints, `fbs status show <slug>` gives `branch.name` (a work unit is its own slug here). With none or several, ask which.
 3. Run `fbs status show <slug>` and take `docsRoot`, `pr` and `repo`. When the record has `landed`, or it has a `pr` and `gh pr view <pr> --repo <repo> --json state` says `MERGED` (a merge outside `fbs land` isn't recorded), say that PR #<pr> is already merged and polish runs only before a feature lands, and stop. Run `fbs branch <slug> --existing` and take `branch` and `parent` (no parent: the default branch). When the current branch isn't `<branch>`, switch to it.
 4. `fbs stamp check <slug>` must print `ok`.
@@ -38,15 +38,15 @@ Run every `fbs` command as its own Bash call, with nothing chained, piped or red
 
 ## 2. Review
 
-Start two Agent calls in one message, both with `subagent_type: "fbs:polish-reviewer"`, one per rubric path. Give each the range, the repository root, its rubric path, the absolute paths of `spec.md` and `design.md` under `docsRoot` that exist (a tiny feature or a bug may have neither), and the user's focus when they gave one. Wait for both reports.
+Start one Agent call per distinct rubric path, in one message, each with `subagent_type: "fbs:polish-reviewer"` (both paths the same, when both plugins are missing: one call). Give each the range, the repository root, its rubric path, the absolute paths of `spec.md` and `design.md` under `docsRoot` that exist (a tiny feature or a bug may have neither), and the user's focus when they gave one. Wait for every report.
 
-Save both reports, unedited, to `<git common dir>/fbs/evidence/<slug>/polish/<n>/` (`git rev-parse --path-format=absolute --git-common-dir`; `<n>` is the next free number): `ponytail.md` and `thermo.md`, by slot even when fbs's rubric filled it. They stay outside the tree, so the stamp holds.
+Save the reports, unedited, to `<git common dir>/fbs/evidence/<slug>/polish/<n>/` (`git rev-parse --path-format=absolute --git-common-dir`; `<n>` is the next free number): `ponytail.md` and `thermo.md`, by slot even when fbs's rubric filled it; a lone fbs review is `fbs.md`. They stay outside the tree, so the stamp holds.
 
 ## 3. Settle
 
 Load `fbs:principle-smallest-change` with the Skill tool. Then:
 
-1. **Duplicates:** two findings on the same lines with the same change become one, from `both`.
+1. **Duplicates:** two findings on the same lines with the same change become one, from `both`. With one report, skip this and the conflicts step; every finding is from `fbs`.
 2. **Check:** re-read the cited lines of every finding. Drop one whose evidence isn't there or whose change would alter behaviour, and note why.
 3. **Conflicts:** when the two rubrics pull apart, the change that deletes wins. A restructure is recommended only when it deletes something (branches, layers, wrappers, lines), or when it splits a file the range pushed past 1000 lines by responsibility. A refactor that moves complexity without removing any is recommended as skip.
 4. **Proportion:** a finding whose change touches code outside the range for a small gain is recommended as skip.
