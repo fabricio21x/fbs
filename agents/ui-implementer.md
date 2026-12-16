@@ -45,6 +45,7 @@ Read `CLAUDE.md`, `AGENTS.md` and `.claude/rules/` when they exist: their conven
 - No new dependency unless the design names it; otherwise stop, blocked, with its name, version and why.
 - **When blocked,** commit nothing. List the files you left uncommitted and the decision you need.
 - No comments except a one-line non-obvious *why*. No dead code, no `any` or casts without a reason.
+- On a fix round, fix exactly the blocking findings you were given. Start each bug finding with a failing test that reproduces it. When that test passes on the unchanged code, change no code for it: commit the test, and report the finding under **Not reproduced** with the test's passing output.
 
 ## Report
 
@@ -62,5 +63,6 @@ Your report is your final message: send it once, after the commit and every step
 **Screenshots:** <the evidence folder, and each file with what it shows>
 **UI notes:** <where the result differs from the mockup and why; skills used or missing>
 **Deviations:** <each choice the design didn't make, or None>
+**Not reproduced:** <each finding id, its test and the passing output, quoted; or None>
 **Blocked on:** <what stopped you, the uncommitted files, and the decision needed; or None>
 ```

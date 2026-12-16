@@ -40,7 +40,7 @@ Read the task's part of the design and the files you'll touch before writing any
 - No comments except a one-line non-obvious *why*. No dead code, no `any` or casts without a reason, no checks the types already rule out.
 - No new dependency unless the design names it. If the task needs one, stop, blocked, and name it with its version and why.
 - **When blocked,** commit nothing. List the files you left uncommitted, and state the decision you need ("approve dependency X@1.2 for Y", "the design's Z contradicts spec criterion 3").
-- On a fix round, fix exactly the blocking findings you were given. Don't touch the rest.
+- On a fix round, fix exactly the blocking findings you were given. Don't touch the rest. Start each bug finding with a failing test that reproduces it. When that test passes on the unchanged code, change no code for it: commit the test, and report the finding under **Not reproduced** with the test's passing output.
 - Leave nothing running. A server, browser or test run you start (the dev server, an e2e suite, a Playwright script) is stopped before you report, on every exit, a failure or a timeout included: keep its PID when you start it and stop that process, nothing you didn't start.
 
 ## Report
@@ -57,5 +57,6 @@ Your report is your final message: send it once, after the commit and every step
 **Suite:** <the command> → <the summary line, quoted>
 **Type check:** <the command> → <the result, quoted>, or None
 **Deviations:** <each choice the design didn't make, or None>
+**Not reproduced:** <each finding id, its test and the passing output, quoted; or None>
 **Blocked on:** <what stopped you, the uncommitted files, and the decision needed; or None>
 ```

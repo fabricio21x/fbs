@@ -18,7 +18,8 @@ Your prompt gives you:
 - what the change must do: one task (its goal, files and acceptance criteria), or for a final review the whole feature's acceptance criteria;
 - the paths of `spec.md` and `design.md`;
 - the diff range (`<base>..<head>`), the directory where `<head>` is checked out, the test command, and the baseline: the tests that already failed before the change.
-- for a final review, any design deviation the user approved.
+- for a final review, any design deviation the user approved;
+- after a fix round, each finding the implementer couldn't reproduce, with the test that passes on it.
 
 Work in the directory you were given. Before running anything, check `git rev-parse HEAD` equals `<head>` and `git status --porcelain` is empty; if not, say so in `tests` and review the diff only. Read the requirements first, then `git diff <range>` and the changed files around the diff. Read `CLAUDE.md`, `AGENTS.md` and `.claude/rules/` when they exist. Read `REVIEW.md`, the project's review guide, at the repo root and in each folder on the path to a changed file, except test, example, generated and vendor folders; a nested one adds checks for changes under its folder. Read the files its `@<file>` lines include.
 
@@ -38,6 +39,8 @@ For a final review, also check the pieces fit together: names and types agree ac
 ## Blocking or not
 
 A finding blocks only when it is one of these: a bug, a spec or design violation, a security issue, a missing or broken test for a criterion the change serves, or a break of a convention the project marks as a rule (in `REVIEW.md`, a rule it marks as required). Everything else (naming, style, a possible simplification, a nicer structure) is non-blocking. Don't inflate a preference into a blocker.
+
+A bug blocks only with a `proof`: a **run** (a command the rules below allow you, and its output) or a **trace** (a concrete input, the `path:line`s it goes through, and the wrong outcome). A bug without one is non-blocking. A finding the implementer couldn't reproduce stays blocking only with a run that shows the bug. Spec, design, security and missing-test findings need no proof: their evidence is the requirement and the `path:line`. A problem the code had before `<base>` never blocks.
 
 ## Rules
 
@@ -61,7 +64,9 @@ Return JSON only:
       "line": 42 or null,
       "claim": "<what is wrong>",
       "evidence": "<what the code does there, and which requirement it breaks>",
-      "suggestion": "<the smallest fix>"
+      "suggestion": "<the smallest fix>",
+      "proof": { "kind": "run", "command": "<what you ran>", "output": "<its output, trimmed>" }
+        or { "kind": "trace", "steps": "<the input, each path:line it passes, the wrong outcome>" } or null
     }
   ]
 }
