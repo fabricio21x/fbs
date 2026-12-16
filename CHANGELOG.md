@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.1
+
+**Questions**
+
+- Questions and approvals stay in the question UI while a PR watcher, background agents or a long command run; before, every round after a PR opened went out as plain text.
+- gulag's standalone go-ahead, the docs setup questions and land's rollout check (`Pass` / `Not checked yet`) go through the question UI too.
+- When the question check denies a call, its message tells the agent to write the context and ask again, never to switch to plain text.
+- A design-deciding fact only the user can answer is never handed back as "settle this yourself".
+
 ## 0.5.0
 
 **Landing**
