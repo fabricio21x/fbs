@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.6.0
+
+**Review**
+
+- A blocking bug needs proof: reviewer findings carry a `kind`, and a `bug` blocks only with a run (command and output) or a trace (input, the `path:line`s it passes, the wrong outcome). A fix round starts each bug with a test that drives it; one that passes on unchanged code is committed and reported as not reproduced.
+- UI findings are judged by looking, never with a test, unless a state is missing; a screenshot is stale only when older than the commit before the one under review.
+- The reviewers follow the repo's `REVIEW.md` (root and nested, up to 8 `@` includes).
+- `AGENTS.md` is read beside `CLAUDE.md` wherever fbs looks for facts, rules or commands. principle-test-behavior: a fake must behave like the real dependency.
+
+**Stages**
+
+- camp-pr steps aside for another agent on the PR: `fbs watch-pr` exits 11 (`steward`) when the org's PR Steward label is on an open PR, and camp asks which one works the PR when a `/steward` watch runs in the session.
+- gulag reruns only the seats an amendment touches (security always), carries over earlier rejections whose reason still holds, and retries a failed or partial panel in full.
+- validate probes each data flow offline, on Slow 3G and with bad input, and records a probe finding only when it happens twice.
+- polish uses fbs's own simplicity rubric in place of a missing ponytail or thermos, instead of refusing.
+- PR screenshots: `pr.screenshots` (`off` | `branch`) and `fbs pr evidence` push validate's passed-criterion screenshots to an `fbs-evidence` branch (github.com only) for open-pr to embed. Opt-in, asked once per owner.
+- afk: a Monitor waiting on an fbs command counts as waking the session; preflight warns when a permission prompt would pause the run and suggests starting the afk session with `claude --settings`.
+
+**Plugin and CLI**
+
+- Requires Claude Code 2.1.323 or newer (`engines`).
+- The CLI looks a repo's root and common dir up once per directory, which cuts most of its git calls.
+
 ## 0.5.1
 
 **Questions**
