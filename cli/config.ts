@@ -14,6 +14,8 @@ export interface FbsConfig {
   branches?: { types?: string[] };
   verify?: VerifyConfig;
   docs?: DocsConfig;
+  /** `branch` pushes validate's screenshots to origin's `fbs-evidence` branch for the PR description; unset or `off` doesn't. */
+  pr?: { screenshots?: "off" | "branch" };
 }
 
 /**
@@ -66,6 +68,7 @@ const KEYS: Record<string, readonly string[] | null> = {
   branches: ["types"],
   verify: ["suite", "ciEvidence", "ciWorkflows"],
   docs: ["store", "publish"],
+  pr: ["screenshots"],
 };
 
 /** Keys only the repo's file may set: they decide what counts as verified or allowed, so reviewers see them in the repo. */
@@ -209,11 +212,19 @@ function ownerKey(owners: Raw, owner: string): string | undefined {
 
 /** The owner in origin's URL on any host, as `acme-co` in `git@github.com:acme-co/app.git`; null without origin or an owner in it. */
 export function originOwner(cwd: string): string | null {
+  return originRepo(cwd)?.owner ?? null;
+}
+
+/**
+ * The host, owner and repo name in origin's URL, as `github.com`, `acme-co` and `app` in `git@github.com:acme-co/app.git`;
+ * null without them.
+ */
+export function originRepo(cwd: string): { host: string; owner: string; name: string } | null {
   const url = remoteUrl(cwd, "origin");
   if (url === null || /^file:/i.test(url)) return null;
-  const path = /^[a-z][a-z0-9+.-]*:\/\/[^/]+\/(.*)$/i.exec(url)?.[1] ?? /^(?:[^@/]+@)?[^:/]+:(.*)$/.exec(url)?.[1];
-  const segments = path?.split("/").filter((segment) => segment !== "") ?? [];
-  return segments.length >= 2 ? segments[0] : null;
+  const parts = /^[a-z][a-z0-9+.-]*:\/\/(?:[^@/]+@)?(\[[^\]]*\]|[^/:]+)(?::\d*)?\/(.*)$/i.exec(url) ?? /^(?:[^@/]+@)?([^:/]+):(.*)$/.exec(url);
+  const segments = parts?.[2].split("/").filter((segment) => segment !== "") ?? [];
+  return parts !== null && segments.length >= 2 ? { host: parts[1].toLowerCase(), owner: segments[0], name: segments[1].replace(/\.git$/, "") } : null;
 }
 
 export type ConfigLevel = "repo" | "owner" | "user";
@@ -353,6 +364,11 @@ function parseRaw(raw: unknown, path: string): Raw {
     config.verify = { ...(suite !== undefined && { suite: suite as string }), ciEvidence: ciEvidence === true, ...(ciWorkflows !== undefined && { ciWorkflows: ciWorkflows as string[] }) };
   }
   if (raw.docs !== undefined) config.docs = parseDocs(raw.docs, invalid);
+  if (raw.pr !== undefined) {
+    const screenshots = isObject(raw.pr) ? raw.pr.screenshots : null;
+    if (screenshots !== undefined && screenshots !== "off" && screenshots !== "branch") throw invalid('pr.screenshots must be "off" or "branch"');
+    config.pr = screenshots === undefined ? {} : { screenshots };
+  }
   return config as unknown as Raw;
 }
 

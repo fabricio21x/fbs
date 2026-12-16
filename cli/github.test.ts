@@ -46,6 +46,7 @@ function graphqlPr(overrides: Record<string, unknown> = {}) {
               { id: "PRRT_2", isResolved: true, path: "src/b.ts", line: null, comments: { pageInfo: { hasPreviousPage: false }, nodes: [{ databaseId: 101, author: null, body: "old", createdAt: "2026-10-24T10:00:00Z", updatedAt: "2026-10-24T10:00:00Z" }] } },
             ],
           },
+          labels: { nodes: [{ name: "bug" }, { name: "claude-pr-steward-watching" }] },
           comments: { pageInfo: { hasPreviousPage: false }, nodes: [{ databaseId: 200, author: author("codex", "Bot"), body: "Bot summary", createdAt: "2026-10-25T08:00:00Z", updatedAt: "2026-10-25T08:00:00Z" }] },
           commits: {
             nodes: [
@@ -78,6 +79,7 @@ describe("parseSnapshot", () => {
   test("turns the GraphQL answer into a snapshot", () => {
     const s = parseSnapshot(graphqlPr());
     expect(s).toMatchObject({ state: "OPEN", draft: true, mergeable: "MERGEABLE", mergeStateStatus: "BLOCKED", baseRefName: "main", head: HEAD, reviewDecision: null });
+    expect(s.labels).toEqual(["bug", "claude-pr-steward-watching"]);
     expect(s.reviews).toEqual([
       { author: "copilot-pull-request-reviewer", state: "COMMENTED", submittedAt: "2026-10-25T09:00:00Z" },
       { author: "ana", state: "APPROVED", submittedAt: "2026-10-25T09:30:00Z" },

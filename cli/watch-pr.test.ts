@@ -24,6 +24,7 @@ function snapshot(overrides: Partial<Snapshot> = {}): Snapshot {
     threads: [],
     comments: [],
     checks: [],
+    labels: [],
     truncated: false,
     ...overrides,
   };
@@ -105,6 +106,15 @@ describe("classify", () => {
     expect(classify(snapshot({ draft: true, checks: [passed("ci")], comments: [botComment(1)] }), emptyCursor(PR))).toBe("activity");
     const seen = advance(emptyCursor(PR), snapshot({ draft: true, checks: [failed("ci")] }));
     expect(classify(snapshot({ draft: true, checks: [failed("ci")] }), seen)).toBeNull();
+  });
+
+  test("PR Steward's label is steward, before anything but a closed or merged PR", () => {
+    const steward = { labels: ["bug", "claude-pr-steward-watching"] };
+    expect(classify(snapshot({ ...steward, ...approved, checks: [passed("ci")] }), emptyCursor(PR))).toBe("steward");
+    expect(classify(snapshot({ ...steward, mergeable: "CONFLICTING", comments: [comment(1)], truncated: true }), emptyCursor(PR))).toBe("steward");
+    expect(classify(snapshot({ ...steward, state: "MERGED" }), emptyCursor(PR))).toBe("closed");
+    expect(classify(snapshot({ ...steward, draft: true, checks: [pending("ci")] }), emptyCursor(PR))).toBe("steward");
+    expect(classify(snapshot({ labels: ["bug"], checks: [passed("ci")] }), emptyCursor(PR))).toBe("waiting");
   });
 
   test("a closed or merged PR is closed, before anything else", () => {
@@ -337,6 +347,7 @@ describe("watch", () => {
   test.each([
     ["timeout", snapshot({ checks: [failed("ci"), pending("e2e")], comments: [botComment(1)] })],
     ["conflict", snapshot({ mergeable: "CONFLICTING", checks: [failed("ci")], comments: [comment(1)] })],
+    ["steward", snapshot({ labels: ["claude-pr-steward-watching"], checks: [failed("ci")], comments: [botComment(1)] })],
   ])("a %p exit leaves the cursor alone, so the next watch still reports what it saw", (verdict, seen) => {
     const r = runWatch([seen], emptyCursor(PR), ONCE);
     expect(r.report.verdict).toBe(verdict as "timeout");

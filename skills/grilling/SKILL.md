@@ -13,13 +13,13 @@ Input: an idea, a request or a document, from the user or the calling stage, and
 ## Before the first round
 
 1. Load the `fbs:principle-check-the-facts` skill with the Skill tool. Follow it for every business fact.
-2. Read `CLAUDE.md` and `.fbs/context.md` at the project root when they exist. With the user, they are the only sources for business facts.
+2. Read `CLAUDE.md`, `AGENTS.md` and `.fbs/context.md` at the project root when they exist. With the user, they are the only sources for business facts.
 3. List the unknowns the input depends on, and classify each one:
 
 | Kind | Example | How to settle it |
 |---|---|---|
 | Code fact | "Which modules read the appointment status?" | Look it up yourself with Read, Grep and Glob. Never ask. For a slow or broad lookup, start a background `fbs:explorer` agent. |
-| Business fact | "How many customers are live?" | Read it from `CLAUDE.md` or `.fbs/context.md`. If it is missing or stale, ask. Never infer it from code. |
+| Business fact | "How many customers are live?" | Read it from `CLAUDE.md`, `AGENTS.md` or `.fbs/context.md`. If it is missing or stale, ask. Never infer it from code. |
 | Decision | "Offer a freed slot to one client at a time, or to everyone at once?" | Ask, with your recommendation. |
 
 - A business fact is stale when its date is more than `context.staleDays` days old (`.fbs/config.json`, default 30), or when `fbs context check` flags it. One that no decision depends on may stay `unconfirmed` without asking.
@@ -78,12 +78,12 @@ Only when the problem or the goal is genuinely unclear, or you challenged the pr
 
 ```
 **Assuming:**
-1. <business fact> (source: CLAUDE.md | .fbs/context.md | user, <date>)
+1. <business fact> (source: CLAUDE.md | AGENTS.md | .fbs/context.md | user, <date>)
 2. <code fact or technical point> (source: `path:line`)
 3. <fact> (unconfirmed)
 ```
 
-- They cover every business fact the round asks or relies on, and every technical point you settled yourself. A business fact's source is `CLAUDE.md`, `.fbs/context.md` or the user, never a code path. A code fact speaks only about the repository ("the repo has no booking code"), never about the product or the business ("no booking system exists yet"): an empty or small repo says nothing about either.
+- They cover every business fact the round asks or relies on, and every technical point you settled yourself. A business fact's source is `CLAUDE.md`, `AGENTS.md`, `.fbs/context.md` or the user, never a code path. A code fact speaks only about the repository ("the repo has no booking code"), never about the product or the business ("no booking system exists yet"): an empty or small repo says nothing about either.
 
 ### With the question UI
 

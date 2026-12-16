@@ -21,7 +21,7 @@ Coding agents are good at writing code and bad at knowing what they don't know.
 
 Requirements:
 
-- Claude Code with plugin support.
+- Claude Code 2.1.323 or newer, the minimum the plugin declares.
 - [Bun](https://bun.sh) 1.3 or newer on `PATH`. The `fbs` CLI runs on it.
 - git.
 - The GitHub CLI `gh`, signed in, for the PR stages (`open-pr`, `camp-pr`, `land`).
@@ -56,7 +56,7 @@ claude plugin marketplace remove fabs
 
 **Optional, for UI work:** the `impeccable` plugin, the `web-design-guidelines` and `vercel-react-best-practices` skills, and the Chrome DevTools MCP server. Architect uses them for UI direction and mockups, the UI implementer and reviewer for building and checking screens, and validate and walkthrough drive the app through the browser tools. When one is missing, the stage says so once and carries on. Install each one by following its own documentation.
 
-**Optional, for `/fbs:polish`:** two third-party review plugins. Polish refuses to run without them and prints these commands:
+**Optional, for `/fbs:polish`:** two third-party review plugins. Without one, polish uses fbs's own simplicity rubric in its place and names the command to install it:
 
 ```
 /plugin marketplace add DietrichGebert/ponytail
@@ -91,6 +91,8 @@ flowchart LR
 ```
 
 Work is sized first. A tiny change is built directly, test-first. A bug goes through `tdd`. A mid feature gets one document and one approval. A big feature gets a spec and a design, each approved, and can ship as a stack of PRs. Feedback at any point goes through the change path: written down verbatim, sized, amended into the spec or design, approved inline, turned into tasks. See [How it works](docs/how-it-works.md).
+
+**camp-pr, `/steward` and PR Steward.** Claude Code's `/steward` and your org's PR Steward also watch a PR and fix what comes in. camp-pr adds what they lack: the verify stamp before each push, a fix budget with one checkpoint, decline-once triage, stacks and follow-ups. Two agents pushing to one PR collide, so camp-pr steps aside: it asks you which one works the PR when a `/steward` watch runs in the session, and stops while PR Steward's `claude-pr-steward-watching` label is on the PR. It never removes the label itself; remove it or comment `@claude stop`, then ask fbs to camp again.
 
 ## Try it
 
@@ -132,7 +134,7 @@ You can type these. Most of the time `/fbs:assemble` runs them for you.
 | [`/fbs:tdd`](docs/skills.md#tdd) | Fixes a bug: failing test first, root cause with `path:line`, fix |
 | [`/fbs:unslop`](docs/skills.md#unslop) | Removes code slop from the branch without changing behaviour |
 | [`/fbs:no-comments`](docs/skills.md#no-comments) | Prunes comments down to the non-obvious whys |
-| [`/fbs:polish`](docs/skills.md#polish) | On demand: two third-party simplification reviews, you pick, it applies |
+| [`/fbs:polish`](docs/skills.md#polish) | On demand: two simplification reviews (third-party rubrics, or fbs's own for a missing one), you pick, it applies |
 | [`/fbs:setup-validation`](docs/skills.md#setup-validation) | Once per project: how an agent launches, signs in to and drives the app |
 | [`/fbs:validate`](docs/skills.md#validate) | Drives the UI criteria in a real browser and saves evidence |
 | [`/fbs:walkthrough`](docs/skills.md#walkthrough) | A guided review with you in the running app; notes become to-dos |

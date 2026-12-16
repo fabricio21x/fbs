@@ -51,7 +51,7 @@ describe("fbs afk preflight", () => {
   test("reports what is missing with the lines to add, records it and prints the record on later calls", () => {
     const cwd = repo();
     const { gh, calls } = fakeGh();
-    expect(preflight(cwd, gh, join(cwd, "none.json"))).toEqual({ branch: "trunk", merge_denied: false, push_denied: false, branch_protected: false, suggest: ["Bash(gh pr merge *)", ...pushRules("trunk")], cached: false });
+    expect(preflight(cwd, gh, join(cwd, "none.json"))).toEqual({ branch: "trunk", merge_denied: false, push_denied: false, branch_protected: false, deny_instead_of_prompting: false, suggest: ["Bash(gh pr merge *)", ...pushRules("trunk")], cached: false });
     const count = calls.length;
     expect(preflight(cwd, gh, join(cwd, "none.json"))).toMatchObject({ branch_protected: false, cached: true });
     expect(calls).toHaveLength(count);
@@ -65,14 +65,26 @@ describe("fbs afk preflight", () => {
     writeFileSync(settings, JSON.stringify({ permissions: { deny: ["Bash(gh pr merge:*)"] } }));
     mkdirSync(join(cwd, ".claude"));
     writeFileSync(join(cwd, ".claude", "settings.local.json"), JSON.stringify({ autoMode: { hard_deny: ["Bash(git push origin trunk)"] } }));
-    expect(preflight(cwd, fakeGh({ rules: '[{"type":"pull_request"}]' }).gh, settings)).toEqual({ branch: "trunk", merge_denied: true, push_denied: true, branch_protected: true, suggest: [], cached: false });
+    expect(preflight(cwd, fakeGh({ rules: '[{"type":"pull_request"}]' }).gh, settings)).toEqual({ branch: "trunk", merge_denied: true, push_denied: true, branch_protected: true, deny_instead_of_prompting: false, suggest: [], cached: false });
     writeFileSync(join(cwd, ".claude", "settings.json"), "not json");
     expect(preflight(cwd, fakeGh({ protectedField: true }).gh, join(cwd, "missing.json"), "--force")).toMatchObject({ merge_denied: false, push_denied: true, branch_protected: true, suggest: ["Bash(gh pr merge *)"] });
   });
 
+  test("reports denyInsteadOfPrompting from the user's settings only, read afresh on a recorded answer", () => {
+    const cwd = repo();
+    const settings = join(tempDir(), "settings.json");
+    mkdirSync(join(cwd, ".claude"));
+    for (const file of ["settings.json", "settings.local.json"]) writeFileSync(join(cwd, ".claude", file), JSON.stringify({ permissions: { denyInsteadOfPrompting: true } }));
+    expect(preflight(cwd, fakeGh().gh, settings)).toMatchObject({ deny_instead_of_prompting: false, cached: false });
+    writeFileSync(settings, JSON.stringify({ permissions: { denyInsteadOfPrompting: true } }));
+    expect(preflight(cwd, fakeGh().gh, settings)).toMatchObject({ deny_instead_of_prompting: true, cached: true });
+    writeFileSync(settings, JSON.stringify({ permissions: { denyInsteadOfPrompting: "yes" } }));
+    expect(preflight(cwd, fakeGh().gh, settings, "--force")).toMatchObject({ deny_instead_of_prompting: false });
+  });
+
   test("an unknown protection is reported but not recorded", () => {
     const cwd = repo();
-    expect(preflight(cwd, () => ({ code: 1, stdout: "", stderr: "no gh" }), join(cwd, "none.json"))).toEqual({ branch: "main", merge_denied: false, push_denied: false, branch_protected: null, suggest: ["Bash(gh pr merge *)", ...pushRules("main")], cached: false });
+    expect(preflight(cwd, () => ({ code: 1, stdout: "", stderr: "no gh" }), join(cwd, "none.json"))).toEqual({ branch: "main", merge_denied: false, push_denied: false, branch_protected: null, deny_instead_of_prompting: false, suggest: ["Bash(gh pr merge *)", ...pushRules("main")], cached: false });
     expect(preflight(cwd, fakeGh({ protectedField: null }).gh, join(cwd, "none.json")).branch_protected).toBeNull();
     expect(preflight(cwd, fakeGh({ rules: null }).gh, join(cwd, "none.json")).branch_protected).toBeNull();
     expect(existsSync(join(cwd, ".git", "fbs", "afk", "preflight.json"))).toBe(false);

@@ -1,6 +1,6 @@
 ---
 name: open-pr
-description: "Open the PR for a verified feature: check the stamp, fold the commits per task, push the feature branch with a lease, open a draft PR whose description comes from the spec, the verdict's evidence and the design's risks, record it, and continue into camp-pr. Never pushes another branch, never merges."
+description: "Open the PR for a verified feature: check the stamp, fold the commits per task, push the feature branch with a lease, open a draft PR whose description comes from the spec, the verdict's evidence and the design's risks, record it, and continue into camp-pr. Never pushes another branch (except fbs's own `fbs-evidence` when the user opted into screenshots), never merges."
 disable-model-invocation: true
 argument-hint: "[feature slug]"
 allowed-tools: Bash(fbs *)
@@ -8,7 +8,7 @@ allowed-tools: Bash(fbs *)
 
 # Open PR
 
-Put a verified feature in front of reviewers, with everything they need to judge it in the description. Only a verified tree goes up, and only to the feature's own branch.
+Put a verified feature in front of reviewers, with everything they need to judge it in the description. Only a verified tree goes up, and only to the feature's own branch (and, for screenshots the user opted into, fbs's `fbs-evidence` branch).
 
 Plugin root: `${CLAUDE_PLUGIN_ROOT}` (if this shows unexpanded, use the plugin root the calling skill gave you).
 
@@ -37,9 +37,11 @@ Run `fbs push <slug>`. Organizing may have rewritten commits the stages pushed b
 
 ## 4. The description
 
-Read `${CLAUDE_SKILL_DIR}/pr-body-template.md` (if unexpanded: `<plugin root>/skills/open-pr/pr-body-template.md`), and the project's `.github/pull_request_template.md` and any PR rules in `CLAUDE.md` when they exist (they win). Write the body from `spec.md`, `design.md`, `verdict.md` and the branch's commits into `$(git rev-parse --path-format=absolute --git-common-dir)/fbs/pr/<slug>.md`, outside the repo, replacing every guidance comment. Links point at the head commit: `https://github.com/<owner>/<repo>/blob/<head sha>/<path>`.
+Read `${CLAUDE_SKILL_DIR}/pr-body-template.md` (if unexpanded: `<plugin root>/skills/open-pr/pr-body-template.md`), and the project's `.github/pull_request_template.md` and any PR rules in `CLAUDE.md` or `AGENTS.md` when they exist (they win). Write the body from `spec.md`, `design.md`, `verdict.md` and the branch's commits into `$(git rev-parse --path-format=absolute --git-common-dir)/fbs/pr/<slug>.md`, outside the repo, replacing every guidance comment. Links point at the head commit: `https://github.com/<owner>/<repo>/blob/<head sha>/<path>`.
 
 When `fbs status show <slug>` lists `rollout` criteria (the record's, which `fbs stamp set` wrote), the description lists each one, `AC<n>` and text, under "After the deploy": shown once it's deployed, checked with the user after the merge.
+
+**Screenshots.** When the feature has UI evidence (PNGs beside an `index.md` under `<git common dir>/fbs/evidence/<slug>/`): if `fbs config show` has no `pr.screenshots`, ask once whether to push screenshots to an `fbs-evidence` branch on origin (github.com only) so PR descriptions show them. The question says that the answer applies to every `<owner>` repo on this machine, and that anyone who can read a repo can see its `fbs-evidence` branch. Save it with `fbs config set pr.screenshots '"branch"' --owner` (or `'"off"'`): the user file, since the repo's file would change the verified tree. Then, when it's `branch`, run `fbs pr evidence <slug>` and embed each file it prints under "Screenshots" as `![<criterion>](<url>)`, one per driven criterion; a `skipped:` or `refused:` leaves the section out (say a `refused:` in one line). "After" shots only: a before shot would need the base running.
 
 When `docs` is `local`, the PR carries no spec, design or verdict: leave out the document links, and make the description hold what a reviewer needs from them, every acceptance criterion with its evidence and the suite's summary line.
 

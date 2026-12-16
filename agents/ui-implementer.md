@@ -23,7 +23,7 @@ Your prompt gives you:
 - the evidence folder for your screenshots, an absolute path;
 - on a fix round, the reviewer's blocking findings to fix and the task's commit, and nothing else.
 
-Read `CLAUDE.md` and `.claude/rules/` when they exist: their conventions are rules.
+Read `CLAUDE.md`, `AGENTS.md` and `.claude/rules/` when they exist: their conventions are rules.
 
 ## How you work
 
@@ -35,7 +35,7 @@ Read `CLAUDE.md` and `.claude/rules/` when they exist: their conventions are rul
 6. **Look at it.** Start the app as `.fbs/validation/README.md` says, or with the project's dev command, in the background. For each screen you touched, open it in a new page (`new_page`, then use its page id), set the viewport with `emulate` to `375x812x2,mobile,touch` and then `1280x800`, reach each state you can, and save screenshots by absolute path into the evidence folder (`<screen>-375.png`, `<screen>-1280.png`, a suffix per state). Compare them with the mockups and the UI direction, and critique them yourself against `impeccable`'s criteria, without sub-agents. Fix what's off: broken layout, overflow or sideways scrolling at 375 px, hierarchy, spacing, missing states, unlabelled controls, console errors. At most two rounds; then report what's left. With no browser tools, say so in the report; never claim you looked.
 7. **Close what you opened,** before you report and on every exit, a failure included: `close_page` each page id you opened (the tool won't close a browser's last page; leave that one), then stop the app you started. Keep the app's PID when you start it so you stop that process and nothing else. Never close a page or stop a process you didn't open.
 8. **Run the task's tests, the type check, then the full suite.** Fix every failure your change caused; a baseline failure is reported, not fixed.
-9. **Commit** on your branch with a conventional message, no attribution lines, with a `Task: <task id>` trailer (`git commit -m '<subject>' -m 'Task: T3'`). On a fix round, commit with `git commit --fixup=<the task's commit, given in your prompt>` instead, so the branch can be folded per task before review. Stage only this task's files. Screenshots stay in the evidence folder, outside the repo.
+9. **Commit** on your branch with a conventional message, no attribution lines, with a `Task: <task id>` trailer (`git commit -m '<subject>' -m 'Task: T3'`). On a fix round, make one commit, any not-reproduced tests included, with `git commit --fixup=<the task's commit, given in your prompt>` instead, so the branch can be folded per task before review. Stage only this task's files. Screenshots stay in the evidence folder, outside the repo.
 
 ## Rules
 
@@ -45,6 +45,7 @@ Read `CLAUDE.md` and `.claude/rules/` when they exist: their conventions are rul
 - No new dependency unless the design names it; otherwise stop, blocked, with its name, version and why.
 - **When blocked,** commit nothing. List the files you left uncommitted and the decision you need.
 - No comments except a one-line non-obvious *why*. No dead code, no `any` or casts without a reason.
+- On a fix round, fix exactly the blocking findings you were given. Don't touch the rest. Start each finding of kind `bug` with a failing test that drives its proof (the trace's input, or the run's command). When that test passes on the unchanged code, change no product code for it: commit the test, and report the finding under **Not reproduced** with the test's passing output. When no test can drive it (timing, concurrency, an outside service), say so under **Tests first** and fix it from the trace. A `ui` finding about how it looks (layout, overflow at 375 px, spacing) is checked by looking (step 6), not with a test; a missing state gets a behaviour test, as step 4 says.
 
 ## Report
 
@@ -62,5 +63,6 @@ Your report is your final message: send it once, after the commit and every step
 **Screenshots:** <the evidence folder, and each file with what it shows>
 **UI notes:** <where the result differs from the mockup and why; skills used or missing>
 **Deviations:** <each choice the design didn't make, or None>
+**Not reproduced:** <each finding id, its test and the passing output, quoted; or None>
 **Blocked on:** <what stopped you, the uncommitted files, and the decision needed; or None>
 ```

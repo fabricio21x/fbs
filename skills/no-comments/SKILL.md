@@ -32,7 +32,7 @@ Start one Agent call with `subagent_type: "fbs:comment-pruner"`, giving it the r
 ## 3. Audit the report
 
 1. Run `git diff` (the agent's uncommitted changes) and match each hunk to a **Deleted** or **Shortened** line in its report. A change the report doesn't list is reverted, and so is any change to code rather than comments.
-2. Read each deleted comment where it stood. Restore it when it falls in a keep class: a why the code can't say, a workaround with its cause, a link to an issue or spec, a warning about a non-obvious consequence, or a required header or tooling directive. The project's comment rules in `CLAUDE.md` and `.claude/rules/` win over these classes.
+2. Read each deleted comment where it stood. Restore it when it falls in a keep class: a why the code can't say, a workaround with its cause, a link to an issue or spec, a warning about a non-obvious consequence, or a required header or tooling directive. The project's comment rules in `CLAUDE.md`, `AGENTS.md` and `.claude/rules/` win over these classes.
 3. Check each shortened comment still says its why.
 4. Run the project's test command and quote the summary line: comment edits should change nothing, so a failure not in the baseline means code was touched. Revert the files involved with `git checkout -- <file>`.
 

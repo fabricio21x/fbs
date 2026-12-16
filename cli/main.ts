@@ -17,6 +17,7 @@ import { guardPrompt, guardReply, guardToolUse } from "./guard";
 import { LandRefusedError, land, requestLand, requestRewrite } from "./land";
 import { moveFeature } from "./move";
 import { checkPolish, type PolishDeps, REAL_POLISH_DEPS, setClaudeBinary } from "./polish";
+import { EvidenceRefusedError, pushEvidence } from "./pr-evidence";
 import { reconcileLandings, syncStack } from "./stack";
 import { detectTracker } from "./tracker";
 import { type GateResult, SOURCE_FORMS } from "./spec-gate";
@@ -131,7 +132,7 @@ const USAGE = [
   "                            .fbs/config.json, else the user file's block for origin's owner (that owner name on any",
   "                            host), else its defaults ($XDG_CONFIG_HOME/fbs/config.json, default",
   "                            ~/.config/fbs/config.json), else the built-in; the user file may set only context, tracker,",
-  "                            camp, branches and docs; warns on stderr when docs.store is tracked but git ignores the",
+  "                            camp, branches, docs and pr; warns on stderr when docs.store is tracked but git ignores the",
   "                            features folder",
   "  config set <key> <json> [--owner|--user]",
   "                            write one key (featuresDir, tracker, docs.store, docs.publish, verify.suite, …), validated:",
@@ -218,6 +219,8 @@ const USAGE = [
   "                            $CLAUDE_CODE_SESSION_ID, it prints {verdict,pr,session} (the holder) and saves nothing;",
   "                            session null when the camp it started with is gone (stopped); a watcher with no session,",
   "                            or a camp that names none, never stops for this",
+  "                            11 steward: the org's PR Steward works the PR (its claude-pr-steward-watching label is on),",
+  "                            whatever else an open PR shows; saves nothing",
   "                            --once takes one snapshot (nothing decisive is a timeout)",
   "  pr reply <slug> --comment <thread|issue|review>:<id> --body-file <path>",
   "                            a review thread's key may also be its GraphQL node id, or one of its comments' (thread:PRRT_…,",
@@ -226,6 +229,14 @@ const USAGE = [
   "                            a new top-level comment on the PR, marked seen so the watcher doesn't wake on it",
   "  pr resolve <slug> --thread <id>",
   "                            the review thread's node id (PRRT_…)",
+  "  pr evidence <slug>        with pr.screenshots branch and a github.com origin: commit the PNGs that the [x] criteria",
+  "                            of the newest validate evidence naming one for the current tree name (its index's tree,",
+  "                            or one that differs only in the feature's documents or .fbs/) to origin's fbs-evidence",
+  "                            branch under <slug>/<short tree>/ with git plumbing (HEAD, index and work tree",
+  "                            untouched, no filters), keeping what it holds, in a [skip ci] commit; push that branch",
+  "                            alone without hooks, and print {branch,files:[{path,url,criterion}]}; skipped:",
+  "                            pr.screenshots is off when off or unset; refused: off github.com, or without such",
+  "                            evidence or a PNG in it (exit 1)",
   "  camp start <slug> [--auto-fix-rounds <n>]",
   "                            create the PR camp's state (its existence switches on the never-merge guard), or keep its",
   "                            rounds on a resume; the fix budget is --auto-fix-rounds, else the recorded one, else",
@@ -356,16 +367,16 @@ const USAGE = [
   "  afk resume <slug>         log a new pickup of a running run and rebind it to $CLAUDE_CODE_SESSION_ID; prints the run",
   "  afk final <slug>          measure a met run's HEAD after the final review: afk-guard and every check, both votes;",
   "                            records it and writes verify's evidence index; prints one JSON line",
-  "  afk preflight [--force]   report whether merges and default-branch pushes are denied and the branch is protected",
+  "  afk preflight [--force]   report whether merges and default-branch pushes are denied, the branch is protected and prompts are denied",
   "  afk stop-check            Stop hook entry: keep this session's running afk run going; never blocks on a failure",
-  "  polish check              are the reviews /fbs:polish runs installed? prints {\"ponytail\":<path>,\"thermos\":<path>}, the",
-  "                            absolute paths of their SKILL.md rubrics, when ponytail@* and thermos@* are enabled with the",
-  "                            file present; else exit 1 with a line per problem and its fix, error: missing plugin: <name>;",
-  "                            run <commands>, error: disabled plugin: <id>; run /plugin enable <id> or error: missing rubric:",
-  "                            <path>; run /plugin update <id>, or reinstall it, then a last line then /reload-plugins; exit 2",
-  "                            with error: <reason> when claude plugin list --json fails, prints no JSON array, or lists",
-  "                            either plugin without an installPath; when ponytail is enabled and its default mode isn't",
-  "                            off, also prints on stderr warning: ponytail's default mode is <mode>; set it to off: <fix>",
+  "  polish check              which rubrics /fbs:polish runs: prints {\"ponytail\":<path>,\"thermos\":<path>}, the absolute",
+  "                            paths of their SKILL.md rubrics when ponytail@* and thermos@* are enabled with the file",
+  "                            present; fbs's skills/polish/simplicity-rubric.md stands in for each one that isn't, listed",
+  "                            under \"missing\":[{\"plugin\":<name>,\"install\":<command>}] (an install, /plugin enable <id>",
+  "                            or /plugin update <id>, or reinstall it); exit 2 with error: <reason> when claude plugin",
+  "                            list --json fails, prints no JSON array, or lists either plugin without an installPath; when",
+  "                            ponytail is enabled and its default mode isn't off, also prints on stderr warning: ponytail's",
+  "                            default mode is <mode>; set it to off: <fix>",
   "  afk-guard <slug>          flag new dependencies, migrations, infra, out-of-scope or protected files and test weakening",
   "                            in the run's diff since its start; prints one JSON line, exit 1 when flagged, 2 on an error",
 ].join("\n");
@@ -878,6 +889,7 @@ const PR_OPTIONS: Record<string, string[]> = { reply: ["--comment", "--body-file
 
 function runPr(args: string[], io: Io, deps: PrDeps): number {
   const [subcommand, ...rest] = args;
+  if (subcommand === "evidence" && rest.length === 1 && !rest[0].startsWith("-")) return runPrEvidence(rest[0], io);
   const options = Object.hasOwn(PR_OPTIONS, subcommand) ? PR_OPTIONS[subcommand] : null;
   const parsed = options === null ? null : parseOptions(rest, options, []);
   if (options === null || !parsed || parsed.positionals.length !== 1 || options.some((option) => parsed.values[option] === undefined)) {
@@ -909,6 +921,20 @@ function runPr(args: string[], io: Io, deps: PrDeps): number {
     saveCursor(io.cwd, slug, markSeen(readCursor(io.cwd, slug, pr), posted));
     io.out(JSON.stringify(posted, null, 2));
     return 0;
+  });
+}
+
+function runPrEvidence(slug: string, io: Io): number {
+  return refusingOnStdout(io, () => {
+    try {
+      const pushed = pushEvidence(io.cwd, slug);
+      io.out(pushed === null ? "skipped: pr.screenshots is off" : JSON.stringify(pushed));
+      return 0;
+    } catch (e) {
+      if (!(e instanceof EvidenceRefusedError)) throw e;
+      io.out(`refused: ${e.message}`);
+      return 1;
+    }
   });
 }
 

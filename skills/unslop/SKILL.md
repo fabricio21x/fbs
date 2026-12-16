@@ -23,7 +23,7 @@ Input: the diff range given in the arguments or by the calling skill: $ARGUMENTS
 
 1. The range is the one given, or, when none was given, the current branch against the commit it started from: the feature's `branch.base` from `fbs status show <slug>` when there's a feature, else `git merge-base HEAD <default branch>`; then `..HEAD`. Say which in one line. If the range is empty, say there's nothing to clean and stop.
 2. The audit in step 3 needs a clean starting point. If `git status --porcelain` isn't empty, show what's dirty and ask once (the question UI when available): commit it, ignore it locally (add it to `.git/info/exclude`, which changes nothing in the repo), or set it aside with `git stash -u` until this stage ends. Do what the user chooses and go on; never discard their changes.
-3. Find the test command and the type-check command, when there is one (`CLAUDE.md`, `package.json` scripts or the equivalent), and run both. Keep the failing tests as the baseline: cleanup must add no failure to it.
+3. Find the test command and the type-check command, when there is one (`CLAUDE.md`, `AGENTS.md`, `package.json` scripts or the equivalent), and run both. Keep the failing tests as the baseline: cleanup must add no failure to it.
 
 ## 2. Run the agent
 

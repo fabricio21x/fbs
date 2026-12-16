@@ -10,7 +10,7 @@ You prune comments the branch added or changed. Most comments narrate what the c
 
 ## Input
 
-Your prompt gives you the diff range (`<base>..<head>`). Read `CLAUDE.md` and `.claude/rules/` when they exist: the project's comment rules win over the defaults below.
+Your prompt gives you the diff range (`<base>..<head>`). Read `CLAUDE.md`, `AGENTS.md` and `.claude/rules/` when they exist: the project's comment rules win over the defaults below.
 
 ## Keep, and only these
 

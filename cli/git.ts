@@ -1,6 +1,6 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 
 export class NotAGitRepoError extends Error {}
 
@@ -53,12 +53,22 @@ function firstLine(text: string): string {
   return text.trim().split("\n")[0];
 }
 
+// One fbs process asks the same directories again and again; a repo's location doesn't move under it, so only found ones are kept.
+const lookedUp = new Map<string, string>();
+
+function lookUp(cwd: string, args: string[]): string {
+  const key = `${resolve(cwd)}\0${args.join(" ")}`;
+  const found = lookedUp.get(key) ?? revParse(cwd, args);
+  lookedUp.set(key, found);
+  return found;
+}
+
 export function repoRoot(cwd: string): string {
-  return revParse(cwd, ["--show-toplevel"]);
+  return lookUp(cwd, ["--show-toplevel"]);
 }
 
 export function gitCommonDir(cwd: string): string {
-  return revParse(cwd, ["--path-format=absolute", "--git-common-dir"]);
+  return lookUp(cwd, ["--path-format=absolute", "--git-common-dir"]);
 }
 
 /** The worktree where a rebase (either backend) of `branch` is in progress, or null; read from every worktree's git dir. */
@@ -203,13 +213,14 @@ export type PushOutcome = "pushed" | "forced" | "rejected";
 
 /**
  * Push `commit` to origin's `branch`, never prompting for credentials. With `lease`, origin's branch
- * is overwritten only while it is at that commit. "rejected" when origin's branch has commits the push would drop
+ * is overwritten only while it is at that commit; `noVerify` skips the pre-push hook. "rejected" when origin's branch has commits the push would drop
  * or isn't at `lease`; any other failure is thrown.
  */
-export function pushBranch(cwd: string, branch: string, commit: string, lease: string | null): PushOutcome {
+export function pushBranch(cwd: string, branch: string, commit: string, lease: string | null, { noVerify = false } = {}): PushOutcome {
   const ref = `refs/heads/${branch}`;
   const force = lease === null ? [] : [`--force-with-lease=${ref}:${lease}`];
-  const result = runGit(cwd, ["push", "--porcelain", ...force, "origin", `${commit}:${ref}`], { ...C_LOCALE, GIT_TERMINAL_PROMPT: "0" });
+  const verify = noVerify ? ["--no-verify"] : [];
+  const result = runGit(cwd, ["push", "--porcelain", ...verify, ...force, "origin", `${commit}:${ref}`], { ...C_LOCALE, GIT_TERMINAL_PROMPT: "0" });
   const lines = result.stdout.split("\n");
   if (!result.ok) {
     if (lines.some((line) => /^!\t[^\t]*\t\[rejected\]/.test(line))) return "rejected";
@@ -490,4 +501,28 @@ export function mergeInto(cwd: string, ref: string, strategy: "ours" | null = nu
 export function updateRef(cwd: string, ref: string, commit: string, old: string): void {
   const result = runGit(cwd, ["update-ref", ref, commit, old]);
   if (!result.ok) throw new GitError(`cannot move ${ref} to ${commit}: ${firstLine(result.stderr)}`);
+}
+
+/**
+ * A new commit of `parent`'s tree (none: an empty one) with `files` added or replaced, each a repo path and the file on
+ * disk to take it from, stored byte for byte without clean filters; `parent` itself when that changes nothing. Built in a temporary index, so this checkout's index,
+ * work tree and HEAD are never touched.
+ */
+export function commitFiles(cwd: string, parent: string | null, files: { path: string; source: string }[], message: string): string {
+  const temp = mkdtempSync(join(tmpdir(), "fbs-index-"));
+  const env = { GIT_INDEX_FILE: join(temp, "index") };
+  const step = (args: string[]) => {
+    const result = runGit(cwd, args, env);
+    if (!result.ok) throw new GitError(`git ${args[0]} failed in ${cwd}: ${firstLine(result.stderr)}`);
+    return result.stdout.trim();
+  };
+  try {
+    step(parent === null ? ["read-tree", "--empty"] : ["read-tree", parent]);
+    for (const { path, source } of files) step(["update-index", "--add", "--cacheinfo", `100644,${step(["hash-object", "-w", "--no-filters", "--", source])},${path}`]);
+    const tree = step(["write-tree"]);
+    if (parent !== null && tree === commitTree(cwd, parent)) return parent;
+    return step(["commit-tree", tree, ...(parent === null ? [] : ["-p", parent]), "-m", message]);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
 }

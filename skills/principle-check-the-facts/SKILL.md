@@ -1,6 +1,6 @@
 ---
 name: principle-check-the-facts
-description: "Use before writing assumptions, a spec, a design or a rollout plan: never build on a business fact nobody confirmed. Lists the business facts a decision rests on and sources each from CLAUDE.md, .fbs/context.md or the user; asks the missing or stale ones."
+description: "Use before writing assumptions, a spec, a design or a rollout plan: never build on a business fact nobody confirmed. Lists the business facts a decision rests on and sources each from CLAUDE.md, AGENTS.md, .fbs/context.md or the user; asks the missing or stale ones."
 user-invocable: false
 ---
 
@@ -15,7 +15,7 @@ Before you write assumptions, a spec, a design, or a rollout or migration plan. 
 ## The rules
 
 1. **List the business facts each decision rests on.** A business fact is something about the product, its users or the company that the code can't prove: user or client count, stage (prototype, closed beta, production), market, pricing, providers, legal limits.
-2. **Source each one** from `CLAUDE.md`, `.fbs/context.md`, or the user. Name the file, or the user and the date they said it.
+2. **Source each one** from `CLAUDE.md`, `AGENTS.md`, `.fbs/context.md`, or the user. Name the file, or the user and the date they said it.
 3. **A missing or stale fact is asked.** Stale means dated more than `context.staleDays` days ago (default 30) or flagged by `fbs context check`. Only a fact no decision rests on may stay `unconfirmed` without asking. An unsourced fact never silently becomes a design input.
 4. **Never infer a business fact from code.** Code shows only what is built today: not who uses it, how many there are, what stage the product is in, which providers the business has chosen or what it charges. Tables, seeds, flags, admin screens, plan files and migrations are not evidence of any of these.
 5. **Rollout and migration plans cite the project's real stage.** Phased releases, feature flags, backfills and admin tooling need a sourced fact that justifies them, not habit.

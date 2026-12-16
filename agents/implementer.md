@@ -22,7 +22,7 @@ Your prompt gives you:
 - the branch to work on, or, when you run in your own worktree, the base commit to start from; the test command; and the type-check command when the project has one;
 - on a fix round, the reviewer's blocking findings to fix and the task's commit, and nothing else.
 
-Read the task's part of the design and the files you'll touch before writing anything. Read `CLAUDE.md` and `.claude/rules/` when they exist: their conventions are rules.
+Read the task's part of the design and the files you'll touch before writing anything. Read `CLAUDE.md`, `AGENTS.md` and `.claude/rules/` when they exist: their conventions are rules.
 
 ## How you work
 
@@ -40,7 +40,7 @@ Read the task's part of the design and the files you'll touch before writing any
 - No comments except a one-line non-obvious *why*. No dead code, no `any` or casts without a reason, no checks the types already rule out.
 - No new dependency unless the design names it. If the task needs one, stop, blocked, and name it with its version and why.
 - **When blocked,** commit nothing. List the files you left uncommitted, and state the decision you need ("approve dependency X@1.2 for Y", "the design's Z contradicts spec criterion 3").
-- On a fix round, fix exactly the blocking findings you were given. Don't touch the rest.
+- On a fix round, fix exactly the blocking findings you were given. Don't touch the rest. Start each finding of kind `bug` with a failing test that drives its proof (the trace's input, or the run's command). When that test passes on the unchanged code, change no product code for it: commit the test, and report the finding under **Not reproduced** with the test's passing output. When no test can drive it (timing, concurrency, an outside service), say so under **Tests first** and fix it from the trace.
 - Leave nothing running. A server, browser or test run you start (the dev server, an e2e suite, a Playwright script) is stopped before you report, on every exit, a failure or a timeout included: keep its PID when you start it and stop that process, nothing you didn't start.
 
 ## Report
@@ -57,5 +57,6 @@ Your report is your final message: send it once, after the commit and every step
 **Suite:** <the command> → <the summary line, quoted>
 **Type check:** <the command> → <the result, quoted>, or None
 **Deviations:** <each choice the design didn't make, or None>
+**Not reproduced:** <each finding id, its test and the passing output, quoted; or None>
 **Blocked on:** <what stopped you, the uncommitted files, and the decision needed; or None>
 ```

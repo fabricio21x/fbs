@@ -934,6 +934,7 @@ test("the help lists the PR commands", () => {
   expect(help).toContain("6 conflict");
   expect(help).toContain("8 ready");
   expect(help).toContain("9 waiting");
+  expect(help).toContain("11 steward");
   expect(help).toContain("land <slug>");
   expect(help).toContain("land request <slug>");
   expect(help).toContain("guard [--prompt|--reply]");
@@ -957,6 +958,7 @@ function graphqlAnswer(pr: Record<string, unknown>): string {
           reviews: { pageInfo: page, nodes: [] },
           reviewThreads: { pageInfo: page, nodes: [] },
           comments: { pageInfo: page, nodes: [] },
+          labels: { nodes: [] },
           commits: {
             nodes: [
               {
@@ -1173,6 +1175,7 @@ test.each([
   [{ reviewDecision: "REVIEW_REQUIRED", reviewThreads: { pageInfo: page, nodes: [{ id: "T", isResolved: false, path: null, line: null, comments: { pageInfo: page, nodes: [] } }] } }, "timeout", 5],
   [{ isDraft: true, mergeStateStatus: "DRAFT", reviewDecision: null }, "ready", 8],
   [{ reviewDecision: "REVIEW_REQUIRED" }, "waiting", 9],
+  [{ mergeable: "CONFLICTING", labels: { nodes: [{ name: "claude-pr-steward-watching" }] } }, "steward", 11],
 ])("watch-pr --once on %p is %p, exit %p", (pr, verdict, code) => {
   const { deps } = prDeps({ graphql: { stdout: graphqlAnswer(pr) } });
   const r = prCommand(prRepo(), deps, "watch-pr", "x", "--once");
@@ -1503,8 +1506,8 @@ test("--fbs-claude=<path> is the claude polish check runs", () => {
   writeFileSync(claude, '#!/bin/sh\n[ "$*" = "plugin list --json" ] && echo "[]"\n');
   chmodSync(claude, 0o755);
   const r = cli([`--fbs-claude=${claude}`, "polish", "check"], dir, {});
-  expect(r.code).toBe(1);
-  expect(r.stdout.split("\n").filter((line) => line.startsWith("error: missing plugin:"))).toHaveLength(2);
+  expect(r.code).toBe(0);
+  expect(JSON.parse(r.stdout).missing).toHaveLength(2);
 });
 
 describe("takeToolFlags", () => {

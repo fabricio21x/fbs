@@ -351,6 +351,7 @@ describe("campDenials", () => {
     "fbs pr reply x --comment thread:123 --body-file /repo/.git/fbs/pr/r.md",
     "fbs pr comment x --body-file /repo/.git/fbs/pr/c.md",
     "fbs pr resolve x --thread PRRT_abc",
+    "fbs pr evidence x",
     "grep -rn addComment src/graphql",
     "grep -rn 'gh pr comment' skills/",
     "git log --grep 'gh pr review'",
@@ -532,6 +533,7 @@ describe("guardToolUse", () => {
     expect(guardToolUse(comment(12), dir, NOW).deny).toHaveLength(1);
     expect(guardToolUse(comment(45), dir, NOW).deny).toEqual([]);
     expect(guardToolUse(bash(dir, "fbs pr reply x --comment thread:5 --body-file .git/fbs/pr/r.md"), dir, NOW).deny).toEqual([]);
+    expect(guardToolUse(bash(dir, "fbs pr evidence x"), dir, NOW).deny).toEqual([]);
   });
 });
 
@@ -1148,6 +1150,7 @@ describe("afkDenials", () => {
     "git tag -a v1 -m 'mv e2e/a.spec.ts later'",
     "gh pr create --draft --title t --body-file /repo/.git/fbs/pr/seo.md",
     "fbs pr reply seo --comment thread:1 --body-file /repo/.git/fbs/pr/reply.md",
+    "fbs pr evidence seo",
     "cat .git/fbs/pr/seo.md",
     "cp body.md $(git rev-parse --git-common-dir)/fbs/pr/seo.md",
     "ls .git/fbs/evidence/seo",

@@ -22,7 +22,7 @@
 <!-- One `- [ ] <criterion>` line each; every criterion is checkable by a test or a person. One that can only be shown after a deploy starts with `(rollout)`: `- [ ] (rollout) <criterion>`; verify passes without its evidence and it is checked after the merge. -->
 
 ## Facts
-<!-- One line per confirmed fact: `- <fact> (<source>)`, the source being `CLAUDE.md`, `.fbs/context.md`, another file path (optionally `:line`), a URL, or `user, <YYYY-MM-DD>`, with nothing after the closing parenthesis and no parentheses inside it; no checkbox, no nesting; `None` when there are none. -->
+<!-- One line per confirmed fact: `- <fact> (<source>)`, the source being `CLAUDE.md`, `AGENTS.md`, `.fbs/context.md`, another file path (optionally `:line`), a URL, or `user, <YYYY-MM-DD>`, with nothing after the closing parenthesis and no parentheses inside it; no checkbox, no nesting; `None` when there are none. -->
 
 ## Assumptions
 <!-- Only what nobody confirmed: `- [ ] <assumption>` while open, `- [x] <assumption> (user, <YYYY-MM-DD>)` once the user accepts it as an unknown; a confirmed one moves to Facts; `None` when there are none. -->

@@ -45,14 +45,14 @@ Refuse when it needs a data migration, a new dependency or technology, an infra,
 
 ## 3. Preflight
 
-Run `fbs afk preflight`. Its JSON says whether the user's Claude settings deny `gh pr merge` (`merge_denied`) and pushes to the default branch (`push_denied`), and whether GitHub protects that branch (`branch_protected`, `null` when it couldn't tell). Anything false or null is a warning for the approval: carry each one, with the exact lines from `suggest` as a `permissions.deny` snippet for `~/.claude/settings.json`, and "turn on branch protection for `<branch>`" when it isn't protected. It warns, it never blocks.
+Run `fbs afk preflight`. Its JSON says whether the user's Claude settings deny `gh pr merge` (`merge_denied`) and pushes to the default branch (`push_denied`), and whether GitHub protects that branch (`branch_protected`, `null` when it couldn't tell). Anything false or null is a warning for the approval: carry each one, with the exact lines from `suggest` as a `permissions.deny` snippet for `~/.claude/settings.json`, and "turn on branch protection for `<branch>`" when it isn't protected. When `deny_instead_of_prompting` is false and the user hasn't said this session started with `--settings`, warn that a permission prompt pauses the run until the user answers, and that starting the afk session with `claude --settings '{"permissions":{"denyInsteadOfPrompting":true}}'` (it combines with `claude -w`) denies such calls instead; never suggest setting it in `~/.claude/settings.json`, which changes every session. It warns, it never blocks.
 
 ## 4. Feature and branch
 
 1. Pick a short slug for the task (another one when it is taken). Run `fbs status init <slug> --size tiny` and take `dir`, `docs` and `docsRoot` from `fbs status show <slug>`. The run's files (`afk.json`, the check scripts) go under `docsRoot`, the absolute path of `dir`; when `docs` is `local` (git ignores them), they aren't committed, and the spec and check commands name them by that absolute path, since this checkout may be a linked worktree with no copy of them. The size is only the record's: the run's finish line replaces a spec.
 2. If `git status --porcelain` isn't empty, show what's dirty and ask once: commit it where it is, or set it aside with `git stash push -u -m "fbs afk <slug>: set aside on <current branch>"`. It stays in the stash: popping it on the run's branch would put the user's work in the PR, so the report says where it is. Ignoring it locally doesn't work here: `fbs afk start` counts files hidden only by `.git/info/exclude` as dirty (implement's `.claude/worktrees/` excepted). Never discard the user's changes.
 3. Run `fbs branch --types`, then `fbs branch <slug> --type <type>` with the type picked from the `types` it printed (the repo's config, else the family its branches use): `feat` or `feature`, `fix` or `bugfix` for a fix, `chore` when no behaviour changes, else the closest type it lists; say each `note:` in one line; on `refused:`, show it and do what the user chooses. Take `branch` and `base` (the **branch base**) from its JSON. The run works in this checkout on this branch, which is how every fbs stage works; the checkout is busy until the run stops. To keep their main checkout free, the user can start the session for afk in its own worktree (`claude -w`).
-4. Find the test and type-check commands (`CLAUDE.md`, `package.json` scripts or the equivalent), run both, and record the names of the tests that already fail as the **test baseline**. The final review and verify need it; it goes into the spec's `testBaseline`.
+4. Find the test and type-check commands (`CLAUDE.md`, `AGENTS.md`, `package.json` scripts or the equivalent), run both, and record the names of the tests that already fail as the **test baseline**. The final review and verify need it; it goes into the spec's `testBaseline`.
 
 ## 5. Propose the run
 
@@ -92,7 +92,7 @@ Show the whole run in the chat:
 **Scope:** <globs>
 **Protected:** <globs>; left out on purpose: <tests the goal changes, or none>
 **Budgets:** <n> iterations, stop after <n> discards in a row, <n> s per check, judge at most $<usd> a call (worst case $<judged checks × usd × (1 + 2 × maxIterations + 2)>: the baseline, two votes per iteration, two at the end)
-**Safety:** <preflight is clean, or each warning with the lines to add>
+**Safety:** <preflight is clean, or each warning with the lines to add or the `claude --settings` start>
 **Never:** merge, deploy, touch production or its data, add dependencies or migrations, edit the protected files or the checks.
 **While it runs:** this session keeps itself going (a Stop hook), and messages you send in it are folded back into the loop until the run stops. `/bg` moves it to the background. Your checkout stays on `<branch>` until then.
 ```

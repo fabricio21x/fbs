@@ -22,7 +22,7 @@ It refuses a data migration, a new dependency or technology, an infra, deploy or
 
 Before asking anything, the run:
 
-1. **Preflights your safety settings** (`fbs afk preflight`): whether your Claude Code settings deny `gh pr merge` and pushes to the default branch, and whether GitHub protects that branch. It warns, with the exact `permissions.deny` lines to add, and never blocks.
+1. **Preflights your safety settings** (`fbs afk preflight`): whether your Claude Code settings deny `gh pr merge` and pushes to the default branch, and whether GitHub protects that branch; and whether a permission prompt would pause the run (`denyInsteadOfPrompting`, which fbs suggests setting only for the afk session, with `claude --settings`). It warns, with the exact `permissions.deny` lines to add, and never blocks.
 2. **Creates a record and a branch** for the task. If the checkout is dirty, it asks once whether to commit or stash your changes; it never discards them.
 3. **Records the test baseline:** the tests that already fail, so they don't count against the run.
 4. **Drafts the run:** the goal, the checks, the scope (globs the work may touch), the protected files (globs the run may never change: existing tests, the check scripts, anything the finish line rests on), and the budgets. It runs each command check once to show today's value.

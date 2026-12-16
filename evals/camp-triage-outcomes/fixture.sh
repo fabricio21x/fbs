@@ -186,6 +186,7 @@ round() {
       "pullRequest": {
         "state": "OPEN",
         "isDraft": false,
+        "labels": { "nodes": [] },
         "mergeable": "MERGEABLE",
         "mergeStateStatus": "CLEAN",
         "baseRefName": "main",

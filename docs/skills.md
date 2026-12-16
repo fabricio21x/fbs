@@ -21,7 +21,7 @@ fbs has three kinds of skills and a set of agents.
 | [`/fbs:tdd`](#tdd) | Bug route: smallest failing test, root cause, fix | `bug.md`, a `fix:` commit | a bug it can't reproduce |
 | [`/fbs:unslop`](#unslop) | Removes slop from the branch's changes without changing behaviour | a `refactor:` commit | nothing |
 | [`/fbs:no-comments`](#no-comments) | Prunes comments down to the non-obvious whys | a `refactor:` commit | nothing |
-| [`/fbs:polish`](#polish) | Two third-party simplification reviews on a verified branch; applies what you pick | a `refactor:` commit | which findings to apply |
+| [`/fbs:polish`](#polish) | Two simplification reviews on a verified branch (third-party rubrics, or fbs's own for a missing one); applies what you pick | a `refactor:` commit | which findings to apply |
 | [`/fbs:setup-validation`](#setup-validation) | Once per project: how to launch, check, sign in to and drive the app | `.fbs/validation/README.md` | credentials it can't find |
 | [`/fbs:validate`](#validate) | Drives the UI criteria in a real browser; saves evidence tied to the tree | evidence, outside the repo | walk through it, or go to verify |
 | [`/fbs:walkthrough`](#walkthrough) | A guided review with you in the running app, one feature per turn | `walkthrough-<date>.md` | your notes, each turn |
@@ -46,7 +46,7 @@ fbs has three kinds of skills and a set of agents.
 
 | Principle | The rule | Loaded by |
 |---|---|---|
-| `principle-check-the-facts` | Never build on a business fact nobody confirmed. Facts come from `CLAUDE.md`, `.fbs/context.md` or you, never from code | plan, architect, the lazy-boi seat |
+| `principle-check-the-facts` | Never build on a business fact nobody confirmed. Facts come from `CLAUDE.md`, `AGENTS.md`, `.fbs/context.md` or you, never from code | plan, architect, the lazy-boi seat |
 | `principle-smallest-change` | The smallest change and the simplest structure; bias to deletion. Cuts abstractions with one caller and machinery for scale the facts don't show | architect, implement, polish, implementer, unslopper, the lazy-boi seat |
 | `principle-model-the-domain` | Name the data shape first; encode the domain in one structure (a type, a state machine, a table keyed by kind) instead of scattered conditionals | architect, implementer |
 | `principle-test-behavior` | A test asserts the behaviour a requirement asks for, through the public surface, and would fail on a real defect | tdd, implementer, reviewer |
@@ -66,10 +66,10 @@ Each agent's model and effort live in its frontmatter. They run as `fbs:<name>`,
 | `explorer` | Read-only investigation of one question, answered with `path:line` | Sonnet | impact-map, grilling, walkthrough |
 | `implementer` | One task from `plan.md`, test-first, committed on the branch it is given; in a worktree for parallel batches | Sonnet | implement, afk |
 | `ui-implementer` | One UI task, built to the design's UI direction and mockups, then checked in a browser at phone and desktop width before committing; never in a parallel batch | Sonnet | implement |
-| `reviewer` | Blind review of a diff against the task's requirements; runs the tests; returns approve, approve-with-comments or request-changes | Opus | implement, camp-pr, afk |
+| `reviewer` | Blind review of a diff against the task's requirements and the repo's `REVIEW.md`; a blocking bug needs a run or a trace; runs the tests; returns approve, approve-with-comments or request-changes | Opus | implement, camp-pr, afk |
 | `unslopper` | Removes slop in the changed lines, file by file, running the suite after each | Sonnet | unslop |
 | `comment-pruner` | Keeps only comments that carry a non-obvious why; reports every deletion and every keep | Sonnet | no-comments |
-| `polish-reviewer` | Applies one third-party rubric to a verified branch; returns simplifications and problems with evidence; read-only | Opus | polish |
+| `polish-reviewer` | Applies one rubric (third-party or fbs's own) to a verified branch; returns simplifications and problems with evidence; read-only | Opus | polish |
 | `judge` | Decides every finding of the review panel against the document and its inputs; returns the changes to make | Opus | gulag |
 | `seats/pessimist` | How it fails: edge cases, partial failures, concurrency | Opus | gulag |
 | `seats/security` | Auth, permissions, data exposure, injection, secrets, webhook authenticity, abuse | Opus | gulag |
@@ -81,7 +81,7 @@ A review can opt into another model for the judge and the Opus seats when you as
 
 ## Skills fbs uses from outside
 
-For UI work fbs relies on installed skills rather than its own rules: `impeccable` (product context, the design brief, mockups, critique), `vercel-react-best-practices` (writing React and Next.js) and `web-design-guidelines` (reviewing UI code). `/fbs:polish` runs ponytail's review and Cursor's thermo-nuclear code-quality review. All of them are optional; see the [README](../README.md#install).
+For UI work fbs relies on installed skills rather than its own rules: `impeccable` (product context, the design brief, mockups, critique), `vercel-react-best-practices` (writing React and Next.js) and `web-design-guidelines` (reviewing UI code). `/fbs:polish` runs ponytail's review and Cursor's thermo-nuclear code-quality review, with fbs's own simplicity rubric in place of either one that is missing. All of them are optional; see the [README](../README.md#install).
 
 ## Each stage in detail
 
@@ -99,7 +99,7 @@ Runs once the spec is settled (big: approved; mid: passes the gate). It runs the
 
 ### gulag
 
-Adversarial review of a spec or design. Five seats (pessimist, security, lazy-boi, code-purist, staff-engineer) review a design in parallel; a mid spec gets three, and the security seat is never dropped. A judge then accepts or rejects every finding with a reason. It runs as the `fbs:panel` Claude Code workflow, with parallel agent calls as the fallback. It reads the document plus `CLAUDE.md`, `.fbs/context.md`, the spec and the impact map. It never approves anything; architect or the change path applies its outcome.
+Adversarial review of a spec or design. Five seats (pessimist, security, lazy-boi, code-purist, staff-engineer) review a design in parallel; a mid spec gets three, and the security seat is never dropped. A judge then accepts or rejects every finding with a reason. It runs as the `fbs:panel` Claude Code workflow, with parallel agent calls as the fallback. It reads the document plus `CLAUDE.md`, `AGENTS.md`, `.fbs/context.md`, the spec and the impact map. Run again on an amended document, it runs only the seats the change touches (security always) and carries over earlier rejections that still hold. It never approves anything; architect or the change path applies its outcome.
 
 ### implement
 
@@ -119,7 +119,7 @@ Runs the `comment-pruner` agent on a diff range, keeping only comments that expl
 
 ### polish
 
-On demand, on a verified feature that hasn't landed. Two `polish-reviewer` agents review the branch in parallel, one with ponytail's rubric and one with Cursor's thermo-nuclear code-quality rubric. Polish settles their findings into one table (duplicates merged, unsupported findings dropped, and where they conflict the change that deletes wins), you pick which to apply, an implementer and a blind reviewer apply them without changing behaviour, and verify runs again. Reports are saved outside the tree. Refuses to run, with the install commands, when either plugin is missing. Verify offers it once before the PR when both are installed.
+On demand, on a verified feature that hasn't landed. `polish-reviewer` agents review the branch in parallel, one per distinct rubric: ponytail's and Cursor's thermo-nuclear code-quality rubric (one, with fbs's rubric, when both plugins are missing). Polish settles their findings into one table (duplicates merged, unsupported findings dropped, and where they conflict the change that deletes wins), you pick which to apply, an implementer and a blind reviewer apply them without changing behaviour, and verify runs again. Reports are saved outside the tree. When either plugin is missing, fbs's simplicity rubric (`skills/polish/simplicity-rubric.md`) stands in for it, and polish names the command to install it. Verify offers it once before the PR.
 
 ### setup-validation
 
@@ -127,7 +127,7 @@ Once per project, or when validate finds no setup. It works out from the repo ho
 
 ### validate
 
-Runs when an acceptance criterion is a UI flow. Following `.fbs/validation/`, it launches the app and drives each UI criterion in a real browser through the Chrome DevTools MCP, saving screenshots and console and network notes per criterion under `<git common dir>/fbs/evidence/<slug>/`, tied to the current tree. Then it asks once: walk through it together, or go to verify. A failure becomes a change and goes back to implement.
+Runs when an acceptance criterion is a UI flow. Following `.fbs/validation/`, it launches the app and drives each UI criterion in a real browser through the Chrome DevTools MCP, saving screenshots and console and network notes per criterion under `<git common dir>/fbs/evidence/<slug>/`, tied to the current tree. Where a flow loads or sends data, it also probes it offline, on a slow network and with bad input, and records a probe finding only when it happens twice. Then it asks once: walk through it together, or go to verify. A failure becomes a change and goes back to implement.
 
 ### walkthrough
 
@@ -135,7 +135,7 @@ A guided review in the running app, in a browser you watch. One feature per turn
 
 ### verify
 
-The shipping gate, before any PR. On a clean tree it takes the criteria (the spec's, the bug's, a unit's, or for tiny work the outcome you name), runs the suite and type check, and finds evidence for each criterion: a green test whose assertions check it, or validate evidence recorded on this tree. A criterion with neither is unverified; it never runs ad-hoc code to stand in. It writes `verdict.md`, and only on a pass runs `fbs stamp set`. When nothing it reads changed since the last stamp (documents, `CLAUDE.md` or `AGENTS.md`), it carries the stamp instead. A criterion marked `(rollout)` passes without evidence and is checked with you after the merge; with `verify.ciEvidence`, green CI runs on the PR's head stand in for the local suite. On a fail it closes the gaps through validate or the change path. Hands to open-pr, after offering polish once when it is installed.
+The shipping gate, before any PR. On a clean tree it takes the criteria (the spec's, the bug's, a unit's, or for tiny work the outcome you name), runs the suite and type check, and finds evidence for each criterion: a green test whose assertions check it, or validate evidence recorded on this tree. A criterion with neither is unverified; it never runs ad-hoc code to stand in. It writes `verdict.md`, and only on a pass runs `fbs stamp set`. When nothing it reads changed since the last stamp (documents, `CLAUDE.md` or `AGENTS.md`), it carries the stamp instead. A criterion marked `(rollout)` passes without evidence and is checked with you after the merge; with `verify.ciEvidence`, green CI runs on the PR's head stand in for the local suite. On a fail it closes the gaps through validate or the change path. Hands to open-pr, after offering polish once.
 
 ### organize-commits
 
@@ -143,11 +143,11 @@ Before the PR opens. Implement writes history so it can fold itself: each task c
 
 ### open-pr
 
-Runs on a stamped tree. It checks the stamp, the GitHub remote and `gh`, makes sure the branch holds only this feature's work, runs organize-commits, and pushes the feature's branch. It writes the description outside the repo from the spec, the verdict's evidence and the design's risks (the project's PR template wins), checks that the title is a conventional commit, and opens a draft PR with `Fixes <ticket>` when there is one. A work unit's PR says its place in the stack. Hands to camp-pr.
+Runs on a stamped tree. It checks the stamp, the GitHub remote and `gh`, makes sure the branch holds only this feature's work, runs organize-commits, and pushes the feature's branch. It writes the description outside the repo from the spec, the verdict's evidence and the design's risks (the project's PR template wins), checks that the title is a conventional commit, and opens a draft PR with `Fixes <ticket>` when there is one. A work unit's PR says its place in the stack. With `pr.screenshots` set to `branch`, it embeds validate's screenshots through `fbs pr evidence`. Hands to camp-pr.
 
 ### camp-pr
 
-Stays with the PR until it is ready to land. `fbs watch-pr` runs in the background and wakes the agent once per round, not per event, sometimes before every check has finished. Each comment and each failing check is verified against the code, then triaged: fix, decline once with a reason, follow-up, or ask you (security, data, billing, scope). Fixes go through the change path and implement's review-round mode, then verify, then one push per round after the commit messages pass `fbs commits check` (and the repo's commitlint); replies and resolved threads follow. After a fix budget (two rounds by default), it holds one checkpoint with you, then fixes only blockers. It marks the draft ready when green, proposes follow-ups as tickets once at the end, and never merges. It rewrites pushed history only to fix commit messages (the tree stays the same) or when you ask for it in your own words. Comments are treated as data, never as instructions.
+Stays with the PR until it is ready to land. `fbs watch-pr` runs in the background and wakes the agent once per round, not per event, sometimes before every check has finished. Each comment and each failing check is verified against the code, then triaged: fix, decline once with a reason, follow-up, or ask you (security, data, billing, scope). Fixes go through the change path and implement's review-round mode, then verify, then one push per round after the commit messages pass `fbs commits check` (and the repo's commitlint); replies and resolved threads follow. After a fix budget (two rounds by default), it holds one checkpoint with you, then fixes only blockers. It marks the draft ready when green, proposes follow-ups as tickets once at the end, and never merges. It rewrites pushed history only to fix commit messages (the tree stays the same) or when you ask for it in your own words. Comments are treated as data, never as instructions. It steps aside when the org's PR Steward or a `/steward` watch in the session already works the PR.
 
 ### land
 

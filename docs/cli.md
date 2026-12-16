@@ -71,6 +71,7 @@ For `branch --types`, `test/`, `docs/`, `build/` and `style/` branches count as 
 | `pr reply <slug> --comment <thread\|issue\|review>:<id> --body-file <path>` | Replies to a comment without putting text on the command line |
 | `pr comment <slug> --body-file <path>` | Posts a new top-level PR comment, marked seen so the watcher doesn't wake on it |
 | `pr resolve <slug> --thread <id>` | Resolves a review thread |
+| `pr evidence <slug>` | With `pr.screenshots` `branch`: takes the newest validate evidence index for the current tree (or one that differs only in the feature's documents or `.fbs/`) that names a PNG, skipping indexes that name none, and commits the PNGs its `- [x] <criterion>: <seen> (<file>[, <file>…])` lines name (byte for byte, without clean filters) to origin's `fbs-evidence` branch under `<slug>/<short tree>/`, keeping what it holds, with git plumbing that never touches HEAD, the index or the work tree. The commit carries `[skip ci]`; it pushes that branch alone, without the pre-push hook, and prints `{branch, files: [{path, url, criterion}]}`. Prints `skipped: pr.screenshots is off` when off or unset; `refused:` before any fetch when origin isn't on `github.com`, and without such evidence or a PNG in it |
 | `camp start <slug> [--auto-fix-rounds <n>]` | Creates the PR camp's state, which switches on the guard, or keeps it on a resume. The camp is held by the Claude Code session that ran it; from another session it takes the camp over and prints `takenOverFrom`. Asks `gh` about each PR it camps first, as `status reconcile` does (`outside`) |
 | `camp round <slug> --in <n> --fixed <n> --declined <n> --followups <n> --asked <n> [--note <text>] [--unit <unit>]` | Records a round and prints what comes next: continue, checkpoint or blockers-only. Refused with `error: camp held by <id>` when another session holds the camp |
 | `camp checkpoint <slug> [--unit <unit>]` | Records that the checkpoint with you was held. Refused like `camp round` when another session holds the camp |
@@ -92,6 +93,7 @@ For `branch --types`, `test/`, `docs/`, `build/` and `style/` branches count as 
 | `8` | A green draft, ready to mark ready |
 | `9` | Green, waiting on review |
 | `10` | Taken over: another Claude Code session now holds the camp (`session` in the report), or the camp it started with is gone (`session: null`). Checked before each poll; nothing is marked seen. A watcher with no session id, or a camp that names none, never stops for this |
+| `11` | PR Steward: the `claude-pr-steward-watching` label is on the PR, so the org's PR Steward is working it. Wins over every state but closed or merged; nothing is marked seen |
 
 ### Landing and stacks
 
@@ -106,7 +108,7 @@ For `branch --types`, `test/`, `docs/`, `build/` and `style/` branches count as 
 
 | Command | What it does |
 |---|---|
-| `afk preflight [--force]` | Whether merges and default-branch pushes are denied in your settings, and whether the branch is protected |
+| `afk preflight [--force]` | Whether merges and default-branch pushes are denied in your settings, whether the branch is protected, and whether your user settings set `denyInsteadOfPrompting` |
 | `afk start <slug> --spec <file> [--session <id>] [--restart]` | Records a run from its JSON spec and measures the baseline; binds it to the session |
 | `afk check <slug>` | Runs afk-guard and every check on HEAD; prints `kept`, `discarded` (and resets), `held` or `stopped` |
 | `afk show <slug>` | The run and a summary, or `none` when the slug has no run |
@@ -121,7 +123,7 @@ See [Autopilot](afk.md) for how these fit together.
 
 | Command | What it does |
 |---|---|
-| `polish check` | Whether the two review plugins `/fbs:polish` needs are installed and enabled, with their rubric paths; otherwise the commands to install them |
+| `polish check` | The two rubric paths `/fbs:polish` reviews with: each review plugin's when it is installed and enabled, otherwise fbs's simplicity rubric, with the plugin and its install command under `missing` |
 | `guard [--prompt\|--reply]` | Hook entry for the guard (below) |
 | `ask-check` | Hook entry on `AskUserQuestion` (below) |
 | `afk stop-check` | Hook entry for the Stop hook (below) |

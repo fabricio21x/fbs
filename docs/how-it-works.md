@@ -56,7 +56,7 @@ fbs treats three kinds of knowledge differently.
 | Kind | Example | Where it comes from |
 |---|---|---|
 | Code facts | "Which modules read `account.plan`?" | The agent looks it up. It never asks you. |
-| Business facts | "How many customers are in production?" | `CLAUDE.md` or `.fbs/context.md`; when missing or stale, the agent asks you. Never inferred from code. |
+| Business facts | "How many customers are in production?" | `CLAUDE.md`, `AGENTS.md` or `.fbs/context.md`; when missing or stale, the agent asks you. Never inferred from code. |
 | Decisions | "Ship behind a flag or all at once?" | You, with the agent's recommendation. |
 
 A fact with a source is a fact. Anything nobody confirmed is an assumption, and stays one until you confirm it (it becomes a fact) or accept it as an unknown.
@@ -65,7 +65,7 @@ A fact with a source is a fact. Anything nobody confirmed is an assumption, and 
 
 ## Approvals and gates
 
-- **The gate** (`fbs status gate`) is a strict allow-list over a spec or design. Every line under Facts needs a source (`CLAUDE.md`, `.fbs/context.md`, a file path, a URL, or `user, <date>`). An assumption passes only once you accepted it as an unknown. Open questions must be `None`. A missing or empty section blocks too. A big design's work units are checked against the spec: every acceptance criterion covered by exactly one unit.
+- **The gate** (`fbs status gate`) is a strict allow-list over a spec or design. Every line under Facts needs a source (`CLAUDE.md`, `AGENTS.md`, `.fbs/context.md`, a file path, a URL, or `user, <date>`). An assumption passes only once you accepted it as an unknown. Open questions must be `None`. A missing or empty section blocks too. A big design's work units are checked against the spec: every acceptance criterion covered by exactly one unit.
 - **Approvals** (`fbs status approve`) run the gate first, record your words verbatim, and are bound to the document's sha256. Editing an approved document makes its approval stale until you approve it again.
 - **Who approves what.** You always approve the spec, explicitly: an `Approve` in the question UI or your own words. You approve a new feature's design. The agent may approve a design amendment only when it follows from a spec change you just approved, adds no module, data shape or outside integration, touches nothing in payments, auth, permissions or personal data, and leaves no question open; the record says the agent approved it and why.
 - **Approvals cascade.** A new spec approval clears the design approval. Any new approval clears the verify stamp.
@@ -185,7 +185,7 @@ When git ignores the features folder, the documents stay local: fbs reads them f
 Settings come from two files, both optional:
 
 - `.fbs/config.json` in the repo;
-- your own `$XDG_CONFIG_HOME/fbs/config.json` (`~/.config/fbs/config.json` by default), with `defaults` for every repo and `owners` for the repos of one owner: `{"defaults": {…}, "owners": {"acme-co": {…}}}`. Each block holds only `context`, `tracker`, `camp`, `branches` and `docs`. `featuresDir`, `afk` and `verify` are repo-only: they decide what counts as verified or allowed, so reviewers see them in the repo. An unknown or repo-only key in the user file is an error that names the file and the block.
+- your own `$XDG_CONFIG_HOME/fbs/config.json` (`~/.config/fbs/config.json` by default), with `defaults` for every repo and `owners` for the repos of one owner: `{"defaults": {…}, "owners": {"acme-co": {…}}}`. Each block holds only `context`, `tracker`, `camp`, `branches`, `docs` and `pr`. `featuresDir`, `afk` and `verify` are repo-only: they decide what counts as verified or allowed, so reviewers see them in the repo. An unknown or repo-only key in the user file is an error that names the file and the block.
 
 Each key comes from the first that sets it: the repo's file, then the block for the owner in `origin`'s URL (`acme-co` in `git@github.com:acme-co/app.git`; the owner name matches on any host, without regard to case), then `defaults`, then the built-in default. A section's fields are taken one by one (`docs.store` from the repo and `docs.publish` from the owner, say); `tracker` and each field are taken whole. `fbs config show` prints the result and where each key came from, and the skills write settings with `fbs config set`. A missing or unreadable user file counts as none.
 
@@ -202,6 +202,7 @@ Each key comes from the first that sets it: the repo's file, then the block for 
 | `verify.ciWorkflows` | unset | The workflow names whose runs count; required when `verify.ciEvidence` is `true` |
 | `docs.store` | unset | `"tracked"` commits the feature's documents; `"local"` keeps them on this machine, adding the features folder to `.git/info/exclude` when git doesn't ignore it. Unset: local when git ignores the folder, else tracked, and plan asks once. When it says tracked but git ignores the folder, git wins and `fbs config show` warns |
 | `docs.publish` | unset | `{"kind": "none"}`, or `{"kind": "<tool>", "parent": "<page, space or folder link or id>"}` with a tool such as `notion`, `confluence` or `google-docs`: where the documents are mirrored. Unset: nothing is published, and plan asks once a tool is connected |
+| `pr.screenshots` | unset | `"branch"` pushes validate's screenshots to an `fbs-evidence` branch on a github.com origin and shows them in the PR description; `"off"` doesn't. Unset: off, and open-pr asks once when the feature has screenshots |
 | `afk.migrations`, `afk.infra`, `afk.checkConfig` | built-in globs | Extra globs for autopilot's migration, infra and check-config flags |
 | `afk.deny` | none | Extra commands the guard denies during an autopilot run (deploy CLIs, say) |
 

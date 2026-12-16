@@ -25,9 +25,9 @@ export interface Cursor {
   approvedReportedFor: string | null;
 }
 
-export type Verdict = "approved-green" | "ready" | "waiting" | "conflict" | "activity" | "closed" | "timeout" | "query-error" | "taken-over";
+export type Verdict = "approved-green" | "ready" | "waiting" | "conflict" | "activity" | "closed" | "timeout" | "query-error" | "taken-over" | "steward";
 
-export const EXIT_CODES: Record<Verdict, number> = { "approved-green": 0, activity: 3, closed: 4, timeout: 5, conflict: 6, "query-error": 7, ready: 8, waiting: 9, "taken-over": 10 };
+export const EXIT_CODES: Record<Verdict, number> = { "approved-green": 0, activity: 3, closed: 4, timeout: 5, conflict: 6, "query-error": 7, ready: 8, waiting: 9, "taken-over": 10, steward: 11 };
 
 /** Verdicts whose report the agent acts on in full; the others leave the cursor alone, so nothing is lost. */
 const SAVING: readonly Verdict[] = ["approved-green", "ready", "waiting", "activity", "closed"];
@@ -157,6 +157,8 @@ const PASSING = ["SUCCESS", "NEUTRAL", "SKIPPED"];
 // These wait on a person, not on CI, so the round counts as settled and the check as blocking.
 const BLOCKED_STATUSES = ["WAITING", "ACTION_REQUIRED"];
 const UNMERGEABLE = ["BLOCKED", "BEHIND", "DIRTY", "UNKNOWN"];
+/** The org's PR Steward (the Claude GitHub App) sets this label while it works a PR. */
+const STEWARD_LABEL = "claude-pr-steward-watching";
 
 const isSettled = (check: Check) => check.status === "COMPLETED" || BLOCKED_STATUSES.includes(check.status);
 const isFailing = (check: Check) => BLOCKED_STATUSES.includes(check.status) || (check.status === "COMPLETED" && !PASSING.includes(check.conclusion));
@@ -215,6 +217,8 @@ function commentsQuiet(unseen: NewComment[], previous: Snapshot | null): boolean
 /** The verdict for one snapshot, or null to keep waiting; `previous` is the same PR's snapshot from the poll before. */
 export function classify(snapshot: Snapshot, cursor: Cursor, previous: Snapshot | null = null): Exclude<Verdict, "timeout" | "query-error" | "taken-over"> | null {
   if (snapshot.state !== "OPEN") return "closed";
+  // Two agents pushing to one open PR collide, so camp steps aside whatever else it shows.
+  if (snapshot.labels.includes(STEWARD_LABEL)) return "steward";
   if (snapshot.mergeable === "CONFLICTING") return "conflict";
   const unseen = unseenComments(snapshot, cursor);
   // A human is waiting on an answer; bot comments wait until they stop arriving, failures until every check finishes.
