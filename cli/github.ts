@@ -107,6 +107,7 @@ export interface Snapshot {
   threads: Thread[];
   comments: Comment[];
   checks: Check[];
+  labels: string[];
   /** Some list had more items than one page holds, so the snapshot may miss some. */
   truncated: boolean;
 }
@@ -126,6 +127,7 @@ const SNAPSHOT_QUERY = `query($owner: String!, $repo: String!, $pr: Int!) {
       reviews(last: 100) { ${OLDER} nodes { databaseId ${AUTHOR} state body submittedAt createdAt updatedAt } }
       reviewThreads(last: 100) { ${OLDER} nodes { id isResolved path line comments(last: 100) { ${OLDER} nodes { databaseId ${AUTHOR} body createdAt updatedAt } } } }
       comments(last: 100) { ${OLDER} nodes { databaseId ${AUTHOR} body createdAt updatedAt } }
+      labels(first: 100) { nodes { name } }
       commits(last: 1) { nodes { commit { oid statusCheckRollup { contexts(first: 100) { pageInfo { hasNextPage } nodes {
         __typename
         ... on CheckRun { databaseId name status conclusion startedAt detailsUrl checkSuite { app { slug } workflowRun { databaseId workflow { name } } } }
@@ -203,6 +205,7 @@ export function parseSnapshot(raw: unknown): Snapshot {
       ...submitted.filter((r) => str(r, "body").trim() !== "").map((r) => comment(r, "review", null)),
     ],
     checks: contexts === null ? [] : newestRuns(nodes(contexts).flatMap(checkRun)),
+    labels: nodes(field(pr, "labels")).map((l) => str(l, "name")),
     truncated,
   };
 }

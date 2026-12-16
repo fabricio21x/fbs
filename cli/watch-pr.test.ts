@@ -24,6 +24,7 @@ function snapshot(overrides: Partial<Snapshot> = {}): Snapshot {
     threads: [],
     comments: [],
     checks: [],
+    labels: [],
     truncated: false,
     ...overrides,
   };
@@ -105,6 +106,14 @@ describe("classify", () => {
     expect(classify(snapshot({ draft: true, checks: [passed("ci")], comments: [botComment(1)] }), emptyCursor(PR))).toBe("activity");
     const seen = advance(emptyCursor(PR), snapshot({ draft: true, checks: [failed("ci")] }));
     expect(classify(snapshot({ draft: true, checks: [failed("ci")] }), seen)).toBeNull();
+  });
+
+  test("PR Steward's label is steward, before anything else", () => {
+    const steward = { labels: ["bug", "claude-pr-steward-watching"] };
+    expect(classify(snapshot({ ...steward, ...approved, checks: [passed("ci")] }), emptyCursor(PR))).toBe("steward");
+    expect(classify(snapshot({ ...steward, state: "MERGED", mergeable: "CONFLICTING", comments: [comment(1)], truncated: true }), emptyCursor(PR))).toBe("steward");
+    expect(classify(snapshot({ ...steward, draft: true, checks: [pending("ci")] }), emptyCursor(PR))).toBe("steward");
+    expect(classify(snapshot({ labels: ["bug"], checks: [passed("ci")] }), emptyCursor(PR))).toBe("waiting");
   });
 
   test("a closed or merged PR is closed, before anything else", () => {

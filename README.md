@@ -92,6 +92,8 @@ flowchart LR
 
 Work is sized first. A tiny change is built directly, test-first. A bug goes through `tdd`. A mid feature gets one document and one approval. A big feature gets a spec and a design, each approved, and can ship as a stack of PRs. Feedback at any point goes through the change path: written down verbatim, sized, amended into the spec or design, approved inline, turned into tasks. See [How it works](docs/how-it-works.md).
 
+**camp-pr, `/steward` and PR Steward.** Claude Code's `/steward` and your org's PR Steward also watch a PR and fix what comes in. camp-pr adds what they lack: the verify stamp before each push, a fix budget with one checkpoint, decline-once triage, stacks and follow-ups. Two agents pushing to one PR collide, so camp-pr steps aside: it asks you which one works the PR when a `/steward` watch runs in the session, and stops while PR Steward's `claude-pr-steward-watching` label is on the PR. It never removes the label itself; remove it or comment `@claude stop`, then ask fbs to camp again.
+
 ## Try it
 
 A feature, from an idea:

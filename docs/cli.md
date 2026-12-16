@@ -93,6 +93,7 @@ For `branch --types`, `test/`, `docs/`, `build/` and `style/` branches count as 
 | `8` | A green draft, ready to mark ready |
 | `9` | Green, waiting on review |
 | `10` | Taken over: another Claude Code session now holds the camp (`session` in the report), or the camp it started with is gone (`session: null`). Checked before each poll; nothing is marked seen. A watcher with no session id, or a camp that names none, never stops for this |
+| `11` | PR Steward: the `claude-pr-steward-watching` label is on the PR, so the org's PR Steward is working it. Wins over every other state; nothing is marked seen |
 
 ### Landing and stacks
 
