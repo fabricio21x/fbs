@@ -1,5 +1,5 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 export class NotAGitRepoError extends Error {}
@@ -490,4 +490,28 @@ export function mergeInto(cwd: string, ref: string, strategy: "ours" | null = nu
 export function updateRef(cwd: string, ref: string, commit: string, old: string): void {
   const result = runGit(cwd, ["update-ref", ref, commit, old]);
   if (!result.ok) throw new GitError(`cannot move ${ref} to ${commit}: ${firstLine(result.stderr)}`);
+}
+
+/**
+ * A new commit of `parent`'s tree (none: an empty one) with `files` added or replaced, each a repo path and the file on
+ * disk to take it from; `parent` itself when that changes nothing. Built in a temporary index, so this checkout's index,
+ * work tree and HEAD are never touched.
+ */
+export function commitFiles(cwd: string, parent: string | null, files: { path: string; source: string }[], message: string): string {
+  const temp = mkdtempSync(join(tmpdir(), "fbs-index-"));
+  const env = { GIT_INDEX_FILE: join(temp, "index") };
+  const step = (args: string[]) => {
+    const result = runGit(cwd, args, env);
+    if (!result.ok) throw new GitError(`git ${args[0]} failed in ${cwd}: ${firstLine(result.stderr)}`);
+    return result.stdout.trim();
+  };
+  try {
+    step(parent === null ? ["read-tree", "--empty"] : ["read-tree", parent]);
+    for (const { path, source } of files) step(["update-index", "--add", "--cacheinfo", `100644,${step(["hash-object", "-w", "--", source])},${path}`]);
+    const tree = step(["write-tree"]);
+    if (parent !== null && tree === commitTree(cwd, parent)) return parent;
+    return step(["commit-tree", tree, ...(parent === null ? [] : ["-p", parent]), "-m", message]);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
 }

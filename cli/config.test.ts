@@ -148,6 +148,16 @@ test.each([
   expect(() => loadConfig(repoWithConfig(content))).toThrow("docs");
 });
 
+test("pr.screenshots is kept as off or branch, and no pr key leaves it unset", () => {
+  expect(loadConfig(repoWithConfig('{"pr":{"screenshots":"branch"}}')).pr).toEqual({ screenshots: "branch" });
+  expect(loadConfig(repoWithConfig('{"pr":{"screenshots":"off"}}')).pr).toEqual({ screenshots: "off" });
+  expect(loadConfig(repoWithConfig("{}")).pr).toBeUndefined();
+});
+
+test.each(['{"pr":[]}', '{"pr":{"screenshots":"on"}}', '{"pr":{"screenshots":true}}'])("pr config %s is a ConfigError", (content) => {
+  expect(() => loadConfig(repoWithConfig(content))).toThrow("pr.screenshots");
+});
+
 describe("two levels: the repo's .fbs/config.json and the user's", () => {
   const before = process.env.XDG_CONFIG_HOME;
   let xdg: string;
@@ -328,6 +338,17 @@ describe("two levels: the repo's .fbs/config.json and the user's", () => {
     expect(fbs(cwd, "config", "set", "docs.store", '"tracked"', "--user").json()).toEqual({ set: "docs.store", level: "user", path });
     expect(JSON.parse(readFileSync(path, "utf8"))).toEqual({ owners: { other: { tracker: { kind: "github" } }, "acme-co": { docs: { publish: { kind: "notion", parent: "1a2b" } } } }, defaults: { docs: { store: "tracked" } } });
     expect(fbs(cwd, "config", "show").json().sources.docs).toBe("owner:acme-co+user");
+  });
+
+  test("config set pr.screenshots takes off or branch, per repo or per owner, and refuses anything else", () => {
+    const cwd = repo("git@github.com:acme-co/app.git");
+    expect(fbs(cwd, "config", "set", "pr.screenshots", '"branch"', "--owner").code).toBe(0);
+    expect(fbs(cwd, "config", "show").json()).toMatchObject({ pr: { screenshots: "branch" }, sources: { pr: "owner:acme-co" } });
+    expect(fbs(cwd, "config", "set", "pr.screenshots", '"off"').code).toBe(0);
+    expect(fbs(cwd, "config", "show").json()).toMatchObject({ pr: { screenshots: "off" }, sources: { pr: "repo" } });
+    const refused = fbs(cwd, "config", "set", "pr.screenshots", '"always"');
+    expect(refused.code).toBe(2);
+    expect(refused.err.join("\n")).toContain('pr.screenshots must be "off" or "branch"');
   });
 
   test("config set --user creates the user file when there is none", () => {

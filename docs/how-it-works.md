@@ -185,7 +185,7 @@ When git ignores the features folder, the documents stay local: fbs reads them f
 Settings come from two files, both optional:
 
 - `.fbs/config.json` in the repo;
-- your own `$XDG_CONFIG_HOME/fbs/config.json` (`~/.config/fbs/config.json` by default), with `defaults` for every repo and `owners` for the repos of one owner: `{"defaults": {…}, "owners": {"acme-co": {…}}}`. Each block holds only `context`, `tracker`, `camp`, `branches` and `docs`. `featuresDir`, `afk` and `verify` are repo-only: they decide what counts as verified or allowed, so reviewers see them in the repo. An unknown or repo-only key in the user file is an error that names the file and the block.
+- your own `$XDG_CONFIG_HOME/fbs/config.json` (`~/.config/fbs/config.json` by default), with `defaults` for every repo and `owners` for the repos of one owner: `{"defaults": {…}, "owners": {"acme-co": {…}}}`. Each block holds only `context`, `tracker`, `camp`, `branches`, `docs` and `pr`. `featuresDir`, `afk` and `verify` are repo-only: they decide what counts as verified or allowed, so reviewers see them in the repo. An unknown or repo-only key in the user file is an error that names the file and the block.
 
 Each key comes from the first that sets it: the repo's file, then the block for the owner in `origin`'s URL (`acme-co` in `git@github.com:acme-co/app.git`; the owner name matches on any host, without regard to case), then `defaults`, then the built-in default. A section's fields are taken one by one (`docs.store` from the repo and `docs.publish` from the owner, say); `tracker` and each field are taken whole. `fbs config show` prints the result and where each key came from, and the skills write settings with `fbs config set`. A missing or unreadable user file counts as none.
 
@@ -202,6 +202,7 @@ Each key comes from the first that sets it: the repo's file, then the block for 
 | `verify.ciWorkflows` | unset | The workflow names whose runs count; required when `verify.ciEvidence` is `true` |
 | `docs.store` | unset | `"tracked"` commits the feature's documents; `"local"` keeps them on this machine, adding the features folder to `.git/info/exclude` when git doesn't ignore it. Unset: local when git ignores the folder, else tracked, and plan asks once. When it says tracked but git ignores the folder, git wins and `fbs config show` warns |
 | `docs.publish` | unset | `{"kind": "none"}`, or `{"kind": "<tool>", "parent": "<page, space or folder link or id>"}` with a tool such as `notion`, `confluence` or `google-docs`: where the documents are mirrored. Unset: nothing is published, and plan asks once a tool is connected |
+| `pr.screenshots` | unset | `"branch"` pushes validate's screenshots to an `fbs-evidence` branch on origin and shows them in the PR description; `"off"` doesn't. Unset: off, and open-pr asks once when the feature has screenshots |
 | `afk.migrations`, `afk.infra`, `afk.checkConfig` | built-in globs | Extra globs for autopilot's migration, infra and check-config flags |
 | `afk.deny` | none | Extra commands the guard denies during an autopilot run (deploy CLIs, say) |
 

@@ -41,6 +41,8 @@ Read `${CLAUDE_SKILL_DIR}/pr-body-template.md` (if unexpanded: `<plugin root>/sk
 
 When `fbs status show <slug>` lists `rollout` criteria (the record's, which `fbs stamp set` wrote), the description lists each one, `AC<n>` and text, under "After the deploy": shown once it's deployed, checked with the user after the merge.
 
+**Screenshots.** When the feature has UI evidence (PNGs beside an `index.md` under `<git common dir>/fbs/evidence/<slug>/`) and `fbs config show` has no `pr.screenshots`, ask once whether to push screenshots to an `fbs-evidence` branch of the repo so the description shows them, and save the answer with `fbs config set pr.screenshots '"branch"' --owner` (or `'"off"'`): the user file, since the repo's file would change the verified tree. Then run `fbs pr evidence <slug>` and embed each file it prints under "Screenshots" as `![<criterion>](<url>)`, one per driven criterion; a `skipped:` or `refused:` leaves the section out (say a `refused:` in one line). "After" shots only: a before shot would need the base running.
+
 When `docs` is `local`, the PR carries no spec, design or verdict: leave out the document links, and make the description hold what a reviewer needs from them, every acceptance criterion with its evidence and the suite's summary line.
 
 When the record has a `ticket`, the body ends with `Fixes <id>` on its own line (the adapter's form: `Fixes ACM-124`, `Fixes #45`), and, when a Big feature ships as one PR (no unit records), one such line for each unit id in `<dir>/tracker.md` too. A unit's PR fixes only its own ticket.

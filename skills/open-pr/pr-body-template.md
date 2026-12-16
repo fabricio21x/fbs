@@ -9,6 +9,9 @@
 ## Evidence
 <!-- From verdict.md: each acceptance criterion and what proves it (a test, or validate evidence). The suite's summary line. -->
 
+## Screenshots
+<!-- Only with `fbs pr evidence` JSON: each file as ![<criterion>](<url>), one per driven criterion. Otherwise remove this section. -->
+
 ## After the deploy
 <!-- Only when `fbs status show` lists rollout criteria: each one (`AC<n>` and its text), which can only be shown once this is deployed and is checked after the merge. Otherwise remove this section. -->
 

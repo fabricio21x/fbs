@@ -17,6 +17,7 @@ import { guardPrompt, guardReply, guardToolUse } from "./guard";
 import { LandRefusedError, land, requestLand, requestRewrite } from "./land";
 import { moveFeature } from "./move";
 import { checkPolish, type PolishDeps, REAL_POLISH_DEPS, setClaudeBinary } from "./polish";
+import { EvidenceRefusedError, pushEvidence } from "./pr-evidence";
 import { reconcileLandings, syncStack } from "./stack";
 import { detectTracker } from "./tracker";
 import { type GateResult, SOURCE_FORMS } from "./spec-gate";
@@ -131,7 +132,7 @@ const USAGE = [
   "                            .fbs/config.json, else the user file's block for origin's owner (that owner name on any",
   "                            host), else its defaults ($XDG_CONFIG_HOME/fbs/config.json, default",
   "                            ~/.config/fbs/config.json), else the built-in; the user file may set only context, tracker,",
-  "                            camp, branches and docs; warns on stderr when docs.store is tracked but git ignores the",
+  "                            camp, branches, docs and pr; warns on stderr when docs.store is tracked but git ignores the",
   "                            features folder",
   "  config set <key> <json> [--owner|--user]",
   "                            write one key (featuresDir, tracker, docs.store, docs.publish, verify.suite, …), validated:",
@@ -226,6 +227,12 @@ const USAGE = [
   "                            a new top-level comment on the PR, marked seen so the watcher doesn't wake on it",
   "  pr resolve <slug> --thread <id>",
   "                            the review thread's node id (PRRT_…)",
+  "  pr evidence <slug>        with pr.screenshots branch: commit the PNGs of the newest validate evidence for the current",
+  "                            tree (its index's tree, or one that differs only in the feature's documents or .fbs/) to",
+  "                            origin's fbs-evidence branch under <slug>/<short tree>/ with git plumbing (HEAD, index and",
+  "                            work tree untouched), keeping what it holds, push that branch alone, and print",
+  "                            {branch,files:[{path,url,criterion?}]}; skipped: pr.screenshots is off when off or unset;",
+  "                            refused: without such evidence or a PNG in it (exit 1)",
   "  camp start <slug> [--auto-fix-rounds <n>]",
   "                            create the PR camp's state (its existence switches on the never-merge guard), or keep its",
   "                            rounds on a resume; the fix budget is --auto-fix-rounds, else the recorded one, else",
@@ -878,6 +885,7 @@ const PR_OPTIONS: Record<string, string[]> = { reply: ["--comment", "--body-file
 
 function runPr(args: string[], io: Io, deps: PrDeps): number {
   const [subcommand, ...rest] = args;
+  if (subcommand === "evidence" && rest.length === 1 && !rest[0].startsWith("-")) return runPrEvidence(rest[0], io);
   const options = Object.hasOwn(PR_OPTIONS, subcommand) ? PR_OPTIONS[subcommand] : null;
   const parsed = options === null ? null : parseOptions(rest, options, []);
   if (options === null || !parsed || parsed.positionals.length !== 1 || options.some((option) => parsed.values[option] === undefined)) {
@@ -909,6 +917,20 @@ function runPr(args: string[], io: Io, deps: PrDeps): number {
     saveCursor(io.cwd, slug, markSeen(readCursor(io.cwd, slug, pr), posted));
     io.out(JSON.stringify(posted, null, 2));
     return 0;
+  });
+}
+
+function runPrEvidence(slug: string, io: Io): number {
+  return refusingOnStdout(io, () => {
+    try {
+      const pushed = pushEvidence(io.cwd, slug);
+      io.out(pushed === null ? "skipped: pr.screenshots is off" : JSON.stringify(pushed));
+      return 0;
+    } catch (e) {
+      if (!(e instanceof EvidenceRefusedError)) throw e;
+      io.out(`refused: ${e.message}`);
+      return 1;
+    }
   });
 }
 
