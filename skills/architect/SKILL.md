@@ -34,7 +34,7 @@ Run `fbs status show <slug>` and take `size`, `dir`, `docs` and `docsRoot` from 
 
 Then look for earlier work on this stage:
 
-- **Already approved:** Big with `approvals.design` at `current: true`, or Mid with `approvals.spec` at `current: true`. If the input asks for a change, or `<dir>/changes.md` has an `open` entry, load `fbs:changes` and follow it; it continues into implement. If the design has work units the record doesn't list yet, or `<dir>/tracker.md` is missing or not yet `created` or `Skipped`, go to step 10's work units and tracker steps. Otherwise say the design is approved and continue into implement.
+- **Already approved:** Big with `approvals.design` at `current: true`, or Mid with `approvals.spec` at `current: true`. If the input asks for a change, or `<dir>/changes.md` has an `open` entry, load `fbs:changes` and follow it; it continues into implement. If `fbs config show` has a documentation tool, and `<dir>/published.md` is missing or its `Decision` is to publish with no design page yet (Mid: spec page), an earlier session stopped before publishing: run step 10's publish step first. If the design has work units the record doesn't list yet, or `<dir>/tracker.md` is missing or not yet `created` or `Skipped`, go to step 10's work units and tracker steps. Otherwise say the design is approved and continue into implement.
 - **A revision:** `<dir>/design.md` exists (Mid: the spec's `## Design` holds subsections, not the placeholder). Reuse `<dir>/impact.md`, rerunning the map only for areas the spec change adds. Revise only the parts of the document the spec change affects, going through steps 4 to 7 for those parts, and never rewrite the document from scratch. Then go on to step 8.
 
 Read `<dir>/spec.md`, and `<dir>/changes.md` when it exists: design to the spec and to its `open` design-level entries, and mark those `planned` once the design holds them. The spec's scope, criteria and decisions are settled input; don't reopen them.
@@ -141,6 +141,8 @@ Once the gate prints `ok`:
 - **Big:** a fresh `fbs status show <slug>` must still have `approvals.spec` at `current: true`; if not, re-approve it through the change path first. If `design.md` changed since the overview was written, rewrite the overview. Open it in the user's browser (`open <dir>/overview.html` on macOS; otherwise give its path) and show its `Needs your call` section.
 - **Mid:** show a short summary (the recommended option, key decisions, rollout, gulag outcome, and with screens the UI direction's design direction and key states, opening each mockup).
 
+Then load `fbs:docs` and run its decide step: when a documentation tool is set, its one line on whether this feature is published there goes in the summary. When the user answers it ("put it in Notion anyway"), follow them.
+
 Then ask the user to approve the design with `fbs:grilling`'s approval question, right after showing the Facts and Assumptions exactly as written. Open the overview or mockups first: the summary, the Facts and Assumptions and the question go in one message. Only an explicit approval of the design counts. Pass the answer verbatim in single quotes, writing each `'` inside as `'\''`:
 
 - Big: `fbs status approve <slug> design --quote '<the answer, exactly>'`
@@ -150,7 +152,7 @@ If the document changes after approval, rerun the gate, rewrite the overview (Bi
 
 ## 10. End
 
-Once the design is approved, commit everything this stage wrote (the feature's documents and mockups when `docs` is `tracked`, plus any `PRODUCT.md`, `DESIGN.md` or `CLAUDE.md` change from the UI direction; `docs: design for <slug>`) and push it with `fbs push <slug>`, so the issues can link to it. Then load `fbs:docs` and run its publish step, before the tracker step so new issues link to the published design: it mirrors the approved documents when `fbs config show` has a `docs.publish`, and does nothing without one.
+Once the design is approved, commit everything this stage wrote (the feature's documents and mockups when `docs` is `tracked`, plus any `PRODUCT.md`, `DESIGN.md` or `CLAUDE.md` change from the UI direction; `docs: design for <slug>`) and push it with `fbs push <slug>`, so the issues can link to it. Then run `fbs:docs`' publish step, before the tracker step so new issues link to the published design: it mirrors the approved documents when that was the decision, and does nothing without a `docs.publish`.
 
 **The work units** (Big, when `## Work units` isn't `None`). Each unit gets its own record, so it gets its own branch, verify stamp and PR: for each `### U<n>: <name>` in order, pick a unit slug (the unit's name as lowercase words joined by `-`, at most four words, unique among `fbs status list`) and run `fbs status init <unit slug> --unit-of <slug>`, which numbers it next. Skip units the record already lists (`fbs status show <slug>` lists `units`).
 

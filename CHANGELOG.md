@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+**Documentation tools**
+
+- `docs.publishWhen` (`always` | `new-design`): with `new-design`, only a feature whose design adds something new to the system (a service, module or domain, infrastructure, an outside integration, a stored data shape or migration, a contract others build on) is mirrored, so follow-ups stay out of the team's index. Plan asks once when a tool is set; the design approval says whether the feature is published and why, and your word wins and is remembered.
+- The place to publish is the one you name: fbs never searches the tool for one.
+
+**Questions**
+
+- An approval or confirmation question asked with nothing shown in the chat no longer slips through. The hook read the transcript about 100 ms before Claude Code had written the message; it now waits for it.
+
+**Stages**
+
+- camp-pr keeps fbs's own watcher and never offers the desktop app's Auto-fix in its place: Auto-fix wakes on every bot comment and never when the PR turns green.
+
 ## 0.6.0
 
 **Review**

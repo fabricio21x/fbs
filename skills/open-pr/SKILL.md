@@ -57,4 +57,4 @@ It opens as a draft: camp-pr marks it ready once CI and bot review are green. A 
 
 ## 6. Carry on
 
-Continue into camp-pr. For a work unit, hand back to assemble with the feature's slug instead: it starts the stack's camp right away, with this PR, and keeps building and opening the units above.
+Continue into camp-pr, which starts fbs's own watcher; don't offer the desktop app's Auto-fix instead. For a work unit, hand back to assemble with the feature's slug instead: it starts the stack's camp right away, with this PR, and keeps building and opening the units above.

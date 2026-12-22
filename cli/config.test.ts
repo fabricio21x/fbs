@@ -131,6 +131,8 @@ test.each([
   '{"docs":{"store":"tracked","publish":{"kind":"none"}}}',
   '{"docs":{"publish":{"kind":"notion","parent":"https://www.notion.so/acme/Specs-1a2b"}}}',
   '{"docs":{"publish":{"kind":"google-docs","parent":"folder-1"}}}',
+  '{"docs":{"publish":{"kind":"notion","parent":"1a2b"},"publishWhen":"new-design"}}',
+  '{"docs":{"publishWhen":"always"}}',
 ])("docs config %s is kept", (content) => {
   expect(loadConfig(repoWithConfig(content)).docs).toEqual(JSON.parse(content).docs);
 });
@@ -144,6 +146,8 @@ test.each([
   '{"docs":{"publish":{"kind":"none","parent":"x"}}}',
   '{"docs":{"publish":{"kind":"Not Ion","parent":"x"}}}',
   '{"docs":{"publish":{"kind":"notion","parent":"x","extra":1}}}',
+  '{"docs":{"publishWhen":"big"}}',
+  '{"docs":{"publishWhen":true}}',
 ])("docs config %s is a ConfigError", (content) => {
   expect(() => loadConfig(repoWithConfig(content))).toThrow("docs");
 });
@@ -349,6 +353,19 @@ describe("two levels: the repo's .fbs/config.json and the user's", () => {
     const refused = fbs(cwd, "config", "set", "pr.screenshots", '"always"');
     expect(refused.code).toBe(2);
     expect(refused.err.join("\n")).toContain('pr.screenshots must be "off" or "branch"');
+  });
+
+  test("docs.publishWhen is set per repo over the owner's, and the owner's docs.publish still applies", () => {
+    const cwd = repo("git@github.com:acme-co/app.git");
+    const publish = { kind: "notion", parent: "1a2b" };
+    expect(fbs(cwd, "config", "set", "docs.publish", JSON.stringify(publish), "--owner").code).toBe(0);
+    expect(fbs(cwd, "config", "show").json().docs).toEqual({ publish });
+    expect(fbs(cwd, "config", "set", "docs.publishWhen", '"always"', "--owner").code).toBe(0);
+    expect(fbs(cwd, "config", "set", "docs.publishWhen", '"new-design"').code).toBe(0);
+    expect(fbs(cwd, "config", "show").json()).toMatchObject({ docs: { publish, publishWhen: "new-design" }, sources: { docs: "repo+owner:acme-co" } });
+    const refused = fbs(cwd, "config", "set", "docs.publishWhen", '"big"');
+    expect(refused.code).toBe(2);
+    expect(refused.err.join("\n")).toContain('docs.publishWhen must be "always" or "new-design"');
   });
 
   test("config set --user creates the user file when there is none", () => {

@@ -17,8 +17,13 @@ export function contextNeed(toolInput: unknown): string | null {
   return null;
 }
 
+const POLL_MS = 50;
+/** Well past the usual 100 ms or so, and well within the hook's 10 s timeout. */
+const MAX_WAIT_MS = 3000;
+
 /** Whether the assistant message holding this tool call has visible text; null when the call isn't in the transcript. */
 export function messageHasText(transcript: string, toolUseId: string): boolean | null {
+  if (!transcript.includes(toolUseId)) return null;
   const blocksByMessage = new Map<string, { type?: string; id?: string; text?: string }[]>();
   let callMessage: string | null = null;
   for (const line of transcript.split("\n")) {
@@ -39,17 +44,26 @@ export function messageHasText(transcript: string, toolUseId: string): boolean |
   return (blocksByMessage.get(callMessage) ?? []).some((b) => b?.type === "text" && typeof b.text === "string" && b.text.trim() !== "");
 }
 
+/** `messageHasText`, waiting for the call to show up: Claude Code writes the transcript a moment after the hook starts. */
+function writtenMessageHasText(path: string, toolUseId: string, sleep: (ms: number) => void): boolean | null {
+  for (let waited = 0; ; waited += POLL_MS) {
+    const hasText = messageHasText(readFileSync(path, "utf8"), toolUseId);
+    if (hasText !== null || waited >= MAX_WAIT_MS) return hasText;
+    sleep(POLL_MS);
+  }
+}
+
 /**
  * The PreToolUse check on AskUserQuestion: deny a question that relies on the chat when its message wrote nothing there.
  * Returns the reason to deny, or null to allow; anything it can't read allows.
  */
-export function askCheck(raw: string): string | null {
+export function askCheck(raw: string, sleep: (ms: number) => void = Bun.sleepSync): string | null {
   try {
     const input = JSON.parse(raw);
     if (input?.tool_name !== "AskUserQuestion" || typeof input.tool_use_id !== "string" || typeof input.transcript_path !== "string") return null;
     const need = contextNeed(input.tool_input);
     if (need === null) return null;
-    if (messageHasText(readFileSync(input.transcript_path, "utf8"), input.tool_use_id) !== false) return null;
+    if (writtenMessageHasText(input.transcript_path, input.tool_use_id, sleep) !== false) return null;
     return `${need}, but this message wrote nothing in the chat before the call (thinking isn't shown as a message). Write what the user needs to answer as formatted text in the message that makes the call, after any other tool call, then ask again; if you showed it earlier in this turn, show it again here, shortened if it was long. Text written after a tool result shows like any other, so the retry goes through once this message has a text block. Don't switch to plain text.`;
   } catch {
     return null;

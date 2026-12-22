@@ -35,6 +35,8 @@ export type Tracker = { kind: "linear"; team: string } | { kind: "github" } | { 
 export interface DocsConfig {
   store?: "tracked" | "local";
   publish?: Publish;
+  /** `new-design` mirrors only a feature whose design adds something new to the system; unset reads as `always`, and plan asks. */
+  publishWhen?: "always" | "new-design";
 }
 
 /** `kind` names the tool (`notion`, `confluence`, `google-docs`, …) and `parent` the page, space or folder to publish under. */
@@ -67,7 +69,7 @@ const KEYS: Record<string, readonly string[] | null> = {
   camp: ["autoFixRounds"],
   branches: ["types"],
   verify: ["suite", "ciEvidence", "ciWorkflows"],
-  docs: ["store", "publish"],
+  docs: ["store", "publish", "publishWhen"],
   pr: ["screenshots"],
 };
 
@@ -374,8 +376,9 @@ function parseRaw(raw: unknown, path: string): Raw {
 
 function parseDocs(docs: unknown, invalid: (reason: string) => ConfigError): DocsConfig {
   if (!isObject(docs)) throw invalid("docs must be an object");
-  const { store, publish } = docs;
+  const { store, publish, publishWhen } = docs;
   if (store !== undefined && store !== "tracked" && store !== "local") throw invalid('docs.store must be "tracked" or "local"');
+  if (publishWhen !== undefined && publishWhen !== "always" && publishWhen !== "new-design") throw invalid('docs.publishWhen must be "always" or "new-design"');
   const shape = 'docs.publish must be {"kind": "none"} or {"kind": "<tool, such as notion>", "parent": "<page, space or folder URL or id>"}';
   if (publish !== undefined) {
     if (!isObject(publish)) throw invalid(shape);
@@ -384,7 +387,7 @@ function parseDocs(docs: unknown, invalid: (reason: string) => ConfigError): Doc
     const tool = keys === "kind,parent" && typeof publish.kind === "string" && /^[a-z][a-z0-9-]{0,31}$/.test(publish.kind) && publish.kind !== "none" && typeof publish.parent === "string" && publish.parent.trim() !== "";
     if (!none && !tool) throw invalid(shape);
   }
-  return { ...(store !== undefined && { store }), ...(publish !== undefined && { publish: publish as Publish }) };
+  return { ...(store !== undefined && { store }), ...(publish !== undefined && { publish: publish as Publish }), ...(publishWhen !== undefined && { publishWhen }) };
 }
 
 function parseTracker(tracker: unknown, invalid: (reason: string) => ConfigError): Tracker {
