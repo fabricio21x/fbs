@@ -12,7 +12,7 @@ import { ConfigError, projectConfig, resolveConfig, setConfig } from "./config";
 import { checkContext } from "./context";
 import { isValidDate, localDate } from "./date";
 import { GitError, NotAGitRepoError, rootFor, setGitBinary } from "./git";
-import { COMMENT_KEY_FORMS, commentOnPr, GhError, type GhRunner, ghReader, NotOnPrError, parseCommentKey, replyToComment, repoName, resolveThread, runGh, setGhBinary } from "./github";
+import { COMMENT_KEY_FORMS, commentOnPr, GhError, type GhRunner, ghReader, type GitHubReader, NotOnPrError, parseCommentKey, replyToComment, repoName, resolveThread, runGh, setGhBinary } from "./github";
 import { guardPrompt, guardReply, guardToolUse } from "./guard";
 import { LandRefusedError, land, requestLand, requestRewrite } from "./land";
 import { moveFeature } from "./move";
@@ -55,7 +55,7 @@ import {
   StatusError,
   type UnitRecord,
 } from "./status";
-import { type Clock, DEFAULT_INTERVAL_SECONDS, EXIT_CODES, markSeen, readCursor, saveCursor, type WatchOptions, watch, watchAll } from "./watch-pr";
+import { type Clock, DEFAULT_INTERVAL_SECONDS, EXIT_CODES, markSeen, readCursor, saveCursor, type WatchOptions, watch, watchAll, withoutQuiet } from "./watch-pr";
 
 export interface Io {
   cwd: string;
@@ -135,7 +135,8 @@ const USAGE = [
   "                            camp, branches, docs and pr; warns on stderr when docs.store is tracked but git ignores the",
   "                            features folder",
   "  config set <key> <json> [--owner|--user]",
-  "                            write one key (featuresDir, tracker, docs.store, docs.publish, docs.publishWhen, …), validated:",
+  "                            write one key (featuresDir, tracker, docs.store, docs.publish, docs.publishWhen,",
+  "                            camp.quietComments, …), validated:",
   "                            to .fbs/config.json, or with --owner to origin's owner block in the user file, or with",
   "                            --user to its defaults (featuresDir, afk and verify are repo-only); null removes it; prints",
   "                            {set,level,path}, plus excluded when this call added the features folder to",
@@ -221,6 +222,7 @@ const USAGE = [
   "                            or a camp that names none, never stops for this",
   "                            11 steward: the org's PR Steward works the PR (its claude-pr-steward-watching label is on),",
   "                            whatever else an open PR shows; saves nothing",
+  "                            a bot's PR comment holding one of camp.quietComments is left out, never a review or a person's",
   "                            --once takes one snapshot (nothing decisive is a timeout)",
   "  pr reply <slug> --comment <thread|issue|review>:<id> --body-file <path>",
   "                            a review thread's key may also be its GraphQL node id, or one of its comments' (thread:PRRT_…,",
@@ -863,11 +865,15 @@ function runWatchPr(args: string[], io: Io, deps: PrDeps, session: string | null
     if (units.length > 0) return watchStack(slug, units, options, io, deps);
     const { pr, repo } = featurePr(io.cwd, slug);
     const cursor = readCursor(io.cwd, slug, pr);
-    const result = watch(ghReader(deps.gh, io.cwd, repo), cursor, options, deps, io.err);
+    const result = watch(watchReader(io, deps, repo), cursor, options, deps, io.err);
     if (result.cursor !== null) saveCursor(io.cwd, slug, result.cursor);
     io.out(JSON.stringify(result.report));
     return EXIT_CODES[result.report.verdict];
   });
+}
+
+function watchReader(io: Io, deps: PrDeps, repo: string): GitHubReader {
+  return withoutQuiet(ghReader(deps.gh, io.cwd, repo), projectConfig(io.cwd).camp?.quietComments ?? []);
 }
 
 /** Watch every unit of a feature with an open PR, each on its own cursor; the report names the unit it is about. */
@@ -877,7 +883,7 @@ function watchStack(feature: string, units: UnitRecord[], options: WatchOptions,
     io.err(`${feature} has no unit with an open PR; record one with fbs status pr <unit> <number|url>`);
     return 2;
   }
-  const targets = open.map((unit) => ({ reader: ghReader(deps.gh, io.cwd, unit.repo as string), cursor: readCursor(io.cwd, unit.slug, unit.pr as number), label: { unit: unit.unit } }));
+  const targets = open.map((unit) => ({ reader: watchReader(io, deps, unit.repo as string), cursor: readCursor(io.cwd, unit.slug, unit.pr as number), label: { unit: unit.unit } }));
   const { index, result } = watchAll(targets, options, deps, io.err);
   const { slug, unit } = open[index];
   if (result.cursor !== null) saveCursor(io.cwd, slug, result.cursor);

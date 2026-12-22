@@ -9,7 +9,7 @@ export interface FbsConfig {
   context: { maxFacts: number; staleDays: number };
   afk?: AfkConfig;
   tracker?: Tracker;
-  camp?: { autoFixRounds?: number };
+  camp?: CampConfig;
   /** `types` is the only branch types `fbs branch` creates here. */
   branches?: { types?: string[] };
   verify?: VerifyConfig;
@@ -26,6 +26,12 @@ export interface VerifyConfig {
   suite?: string;
   ciEvidence: boolean;
   ciWorkflows?: string[];
+}
+
+/** `quietComments` are texts that mark a bot's PR comment as status only, which the watcher then leaves out; empty says the user wants none. */
+export interface CampConfig {
+  autoFixRounds?: number;
+  quietComments?: string[];
 }
 
 /** The project's issue tracker; `none` says it has none, which differs from unset. */
@@ -66,7 +72,7 @@ const KEYS: Record<string, readonly string[] | null> = {
   context: ["maxFacts", "staleDays"],
   afk: ["migrations", "infra", "checkConfig", "deny"],
   tracker: null,
-  camp: ["autoFixRounds"],
+  camp: ["autoFixRounds", "quietComments"],
   branches: ["types"],
   verify: ["suite", "ciEvidence", "ciWorkflows"],
   docs: ["store", "publish", "publishWhen"],
@@ -344,9 +350,10 @@ function parseRaw(raw: unknown, path: string): Raw {
   if (raw.tracker !== undefined) config.tracker = parseTracker(raw.tracker, invalid);
   if (raw.camp !== undefined) {
     if (!isObject(raw.camp)) throw invalid("camp must be an object");
-    const rounds = raw.camp.autoFixRounds;
+    const { autoFixRounds: rounds, quietComments: quiet } = raw.camp;
     if (rounds !== undefined && (!Number.isInteger(rounds) || (rounds as number) < 1)) throw invalid("camp.autoFixRounds must be a positive integer");
-    config.camp = rounds === undefined ? {} : { autoFixRounds: rounds as number };
+    if (quiet !== undefined && !(Array.isArray(quiet) && quiet.every((text) => typeof text === "string" && text.trim() !== ""))) throw invalid("camp.quietComments must be an array of non-empty strings");
+    config.camp = { ...(rounds !== undefined && { autoFixRounds: rounds as number }), ...(quiet !== undefined && { quietComments: quiet as string[] }) };
   }
   if (raw.branches !== undefined) {
     if (!isObject(raw.branches)) throw invalid("branches must be an object");

@@ -197,6 +197,7 @@ Each key comes from the first that sets it: the repo's file, then the block for 
 | `context.staleDays` | `30` | When a fact is due for a recheck |
 | `tracker` | unset | `{"kind": "linear", "team": "<key>"}`, `{"kind": "github"}` or `{"kind": "none"}` |
 | `camp.autoFixRounds` | `2` | Review rounds camp-pr fixes on its own before it checks in with you |
+| `camp.quietComments` | unset | Texts that mark a bot's PR comment as status only, such as `["<!-- ci-results -->"]`: the PR watcher skips those comments. It never skips a person's comment or a review. `[]` skips none; unset, camp-pr asks once when such a comment shows up |
 | `branches.types` | any type | The only branch types `fbs branch` creates, such as `["feat", "fix", "chore"]` when CI requires branch names to start with a Conventional Commit type |
 | `verify.suite` | unset | The one command implement and verify run as the suite, in place of the test and type-check commands: a scoped or worker-capped run for a repo too large to run in full locally |
 | `verify.ciEvidence` | `false` | When `true`, once the PR exists, green runs of `verify.ciWorkflows` on the exact head commit count as verify's suite evidence instead of a local run |

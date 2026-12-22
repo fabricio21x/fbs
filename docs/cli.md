@@ -67,7 +67,7 @@ For `branch --types`, `test/`, `docs/`, `build/` and `style/` branches count as 
 
 | Command | What it does |
 |---|---|
-| `watch-pr <slug> [--interval <s>] [--timeout <s>] [--once]` | Polls the PR through `gh` and exits once per round (not per event, and not always after every check has finished), reporting only what it hasn't reported before. For a stack, watches every unit's open PR |
+| `watch-pr <slug> [--interval <s>] [--timeout <s>] [--once]` | Polls the PR through `gh` and exits once per round (not per event, and not always after every check has finished), reporting only what it hasn't reported before and leaving out the bot status comments `camp.quietComments` names. For a stack, watches every unit's open PR |
 | `pr reply <slug> --comment <thread\|issue\|review>:<id> --body-file <path>` | Replies to a comment without putting text on the command line |
 | `pr comment <slug> --body-file <path>` | Posts a new top-level PR comment, marked seen so the watcher doesn't wake on it |
 | `pr resolve <slug> --thread <id>` | Resolves a review thread |

@@ -1183,6 +1183,48 @@ test.each([
   expect(JSON.parse(r.out[0]).verdict).toBe(verdict);
 });
 
+describe("camp.quietComments", () => {
+  const MARKER = "<!-- ci-results -->";
+  const quietRepo = () => {
+    const repo = prRepo();
+    mkdirSync(join(repo, ".fbs"), { recursive: true });
+    writeFileSync(join(repo, ".fbs/config.json"), JSON.stringify({ camp: { quietComments: [MARKER] } }));
+    return repo;
+  };
+  const note = (id: number, body: string, type = "Bot", updatedAt = "2026-10-25T10:00:00Z") => ({ databaseId: id, author: { login: "ci", __typename: type }, body, createdAt: "2026-10-25T10:00:00Z", updatedAt });
+  const watchOnce = (repo: string, pr: Record<string, unknown>) => {
+    const r = prCommand(repo, prDeps({ graphql: { stdout: graphqlAnswer(pr) } }).deps, "watch-pr", "x", "--once");
+    const { verdict, newComments } = JSON.parse(r.out[0]);
+    return { verdict, keys: newComments.map((c: { key: string }) => c.key) };
+  };
+  const comments = (...nodes: object[]) => ({ comments: { pageInfo: page, nodes } });
+
+  test("a bot's PR comment holding a quiet text neither wakes the watcher nor shows in a report", () => {
+    expect(watchOnce(quietRepo(), comments(note(1, `${MARKER} All passed`)))).toEqual({ verdict: "approved-green", keys: [] });
+    expect(watchOnce(quietRepo(), comments(note(1, `${MARKER} All passed`), note(2, "Bug in a.ts")))).toEqual({ verdict: "activity", keys: ["issue:2"] });
+  });
+
+  test("a person's comment always wakes it, even quoting a quiet text", () => {
+    expect(watchOnce(quietRepo(), comments(note(1, `> ${MARKER}\nWhy did this fail?`, "User")))).toEqual({ verdict: "activity", keys: ["issue:1"] });
+  });
+
+  test("a bot's review thread always wakes it", () => {
+    const thread = { id: "T", isResolved: false, path: "a.ts", line: 3, comments: { pageInfo: page, nodes: [note(1, `${MARKER} Bug here`)] } };
+    expect(watchOnce(quietRepo(), { reviewThreads: { pageInfo: page, nodes: [thread] } })).toEqual({ verdict: "activity", keys: ["thread:1"] });
+  });
+
+  test("a bot's review always wakes it", () => {
+    const review = { databaseId: 2, author: { login: "ci", __typename: "Bot" }, state: "COMMENTED", body: `${MARKER} Bug in a.ts`, submittedAt: "2026-10-25T10:00:00Z", createdAt: "2026-10-25T10:00:00Z", updatedAt: "2026-10-25T10:00:00Z" };
+    expect(watchOnce(quietRepo(), { reviews: { pageInfo: page, nodes: [review] } })).toEqual({ verdict: "activity", keys: ["review:2"] });
+  });
+
+  test("a quiet comment edited into something else wakes it", () => {
+    const repo = quietRepo();
+    watchOnce(repo, comments(note(1, `${MARKER} All passed`)));
+    expect(watchOnce(repo, comments(note(1, "Bug in a.ts", "Bot", "2026-10-25T11:00:00Z")))).toEqual({ verdict: "activity", keys: ["issue:1"] });
+  });
+});
+
 test("a timeout leaves the cursor unsaved, so the next watch reports the same comment", () => {
   const repo = prRepo();
   const comment = { databaseId: 9, author: { login: "codex", __typename: "Bot" }, body: "Nit", createdAt: "2026-10-25T10:00:00Z", updatedAt: "2026-10-25T10:00:00Z" };
@@ -1669,6 +1711,16 @@ describe("work units", () => {
     const quiet = prCommand(repo, deps, "watch-pr", "f", "--once");
     expect(quiet.code).toBe(5);
     expect(JSON.parse(quiet.out[0])).toMatchObject({ verdict: "timeout", pr: 22, slug: "f-ui", unit: 2, newComments: [] });
+  });
+
+  test("watch-pr on a feature leaves out camp.quietComments on every unit", () => {
+    const repo = stackRepo();
+    mkdirSync(join(repo, ".fbs"), { recursive: true });
+    writeFileSync(join(repo, ".fbs/config.json"), '{"camp":{"quietComments":["<!-- ci-results -->"]}}');
+    const comment = { databaseId: 9, author: { login: "ci", __typename: "Bot" }, body: "<!-- ci-results --> Passed", createdAt: "2026-10-25T10:00:00Z", updatedAt: "2026-10-25T10:00:00Z" };
+    const { deps } = prDeps({ "pr=22": { stdout: graphqlAnswer(PENDING) }, "pr=23": { stdout: graphqlAnswer({ comments: { pageInfo: page, nodes: [comment] } }) } });
+    const r = prCommand(repo, deps, "watch-pr", "f", "--once");
+    expect(JSON.parse(r.out[0])).toMatchObject({ verdict: "approved-green", pr: 23, newComments: [] });
   });
 
   test("watch-pr on a feature polls every open unit each interval until one has a verdict", () => {
