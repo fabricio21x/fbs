@@ -135,7 +135,7 @@ const USAGE = [
   "                            camp, branches, docs and pr; warns on stderr when docs.store is tracked but git ignores the",
   "                            features folder",
   "  config set <key> <json> [--owner|--user]",
-  "                            write one key (featuresDir, tracker, docs.store, docs.publish, verify.suite, …), validated:",
+  "                            write one key (featuresDir, tracker, docs.store, docs.publish, docs.publishWhen, …), validated:",
   "                            to .fbs/config.json, or with --owner to origin's owner block in the user file, or with",
   "                            --user to its defaults (featuresDir, afk and verify are repo-only); null removes it; prints",
   "                            {set,level,path}, plus excluded when this call added the features folder to",

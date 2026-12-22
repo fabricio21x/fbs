@@ -140,8 +140,9 @@ At the end of a PR's review, valid out-of-scope findings recorded as follow-ups 
 
 When a team reads feature documentation in a tool such as Notion, Confluence or Google Docs, the `docs` building block mirrors it there.
 
-- **The setting.** On the first plan, it asks once whether the feature's documents are shared in the repo or kept local, and whether they also go to a documentation tool this session can reach, and under which page, space or folder. You can say it holds for every repo of the remote's owner, so a company policy is set once for all its repos. The answers go in `docs.store` and `docs.publish` (see [Project settings](#project-settings)).
-- **Mirror, never move.** After the spec approval, the design approval and each approved change, it publishes one page per feature under the parent (titled with the ticket id when there is one), with child pages for the spec and the design, and a section listing each approved change in one line. Diagrams stay mermaid; mockups are uploaded when the tool takes files, and listed by path otherwise. Every page says it is a mirror: the repo's files stay the source, since the gates, approvals and stamps read them, and edits made in the tool are replaced on the next publish.
+- **The setting.** On the first plan, it asks once whether the feature's documents are shared in the repo or kept local, whether they also go to a documentation tool this session can reach, under which page, space or folder, and for which features. You can say it holds for every repo of the remote's owner, so a company policy is set once for all its repos. The answers go in `docs.store`, `docs.publish` and `docs.publishWhen` (see [Project settings](#project-settings)).
+- **Which features.** With `docs.publishWhen` at `new-design`, only a feature whose design adds something new to the system is published: a service, module or domain, infrastructure, an outside integration, a stored data shape or migration, or a contract others build on. Follow-ups and new options on what exists stay out, whatever their size. The design approval says which it is and why, and your word wins and is remembered. A feature the setting left out can be published later, when a change adds something new.
+- **Mirror, never move.** After the spec approval (with `new-design`, together with the design), the design approval and each approved change, it publishes one page per feature under the parent (titled with the ticket id when there is one), with child pages for the spec and the design, and a section listing each approved change in one line. Diagrams stay mermaid; mockups are uploaded when the tool takes files, and listed by path otherwise. Every page says it is a mirror: the repo's files stay the source, since the gates, approvals and stamps read them, and edits made in the tool are replaced on the next publish.
 - **No extra questions.** The setting is your standing go-ahead: publishing asks nothing, says where it went with a link, and never blocks the flow when it fails.
 - **Links.** The page ids go in `published.md`, and the tracker's issues link to the published design.
 
@@ -159,7 +160,7 @@ Notion has an adapter; another tool works through its own MCP server by the same
 | `overview.html` | architect | The one page you review for a big design, with diagrams and mockups embedded |
 | `mockups/<screen>.html` | architect | Static, clickable mockups of each screen in every state |
 | `tracker.md` | tracker | The proposed tracker structure, then the created ids |
-| `published.md` | docs | The pages the documents are mirrored to in your documentation tool, with their ids |
+| `published.md` | docs | Whether the feature is mirrored to your documentation tool and why, and the pages' ids |
 | `changes.md` | changes | Every change after approval, verbatim, with level, status and outcome |
 | `plan.md` | implement | The task graph, statuses, reviews and escalations; resumable |
 | `bug.md` | tdd | Report, reproduction, root cause, fix, baseline |
@@ -202,6 +203,7 @@ Each key comes from the first that sets it: the repo's file, then the block for 
 | `verify.ciWorkflows` | unset | The workflow names whose runs count; required when `verify.ciEvidence` is `true` |
 | `docs.store` | unset | `"tracked"` commits the feature's documents; `"local"` keeps them on this machine, adding the features folder to `.git/info/exclude` when git doesn't ignore it. Unset: local when git ignores the folder, else tracked, and plan asks once. When it says tracked but git ignores the folder, git wins and `fbs config show` warns |
 | `docs.publish` | unset | `{"kind": "none"}`, or `{"kind": "<tool>", "parent": "<page, space or folder link or id>"}` with a tool such as `notion`, `confluence` or `google-docs`: where the documents are mirrored. Unset: nothing is published, and plan asks once a tool is connected |
+| `docs.publishWhen` | unset | `"always"` mirrors every feature; `"new-design"` only one whose design adds something new to the system. Unset: always, and plan asks once when `docs.publish` names a tool |
 | `pr.screenshots` | unset | `"branch"` pushes validate's screenshots to an `fbs-evidence` branch on a github.com origin and shows them in the PR description; `"off"` doesn't. Unset: off, and open-pr asks once when the feature has screenshots |
 | `afk.migrations`, `afk.infra`, `afk.checkConfig` | built-in globs | Extra globs for autopilot's migration, infra and check-config flags |
 | `afk.deny` | none | Extra commands the guard denies during an autopilot run (deploy CLIs, say) |

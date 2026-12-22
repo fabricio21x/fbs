@@ -2,6 +2,7 @@
 
 - Tool: <notion | confluence | google-docs | other short name>
 - Parent: <the parent's link, from docs.publish>
+- Decision: <published | not published>, <by the setting | user, <YYYY-MM-DD>>: <why>
 - Status: <published | partly published: <what is missing> | failed: <why>>
 
 <!-- Every page fbs mirrors this feature to. Fill `Id` and `URL` the moment a page exists; a page with an id is updated in place, never created again. The repo's files stay the source. -->
