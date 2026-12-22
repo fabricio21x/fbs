@@ -306,6 +306,17 @@ export function markSeen(cursor: Cursor, comment: Pick<Comment, "kind" | "id" | 
   return { ...cursor, comments: { ...cursor.comments, [commentKey(comment)]: comment.updatedAt } };
 }
 
+/** `reader` without the bots' PR comments that hold one of `texts`; a person's comment, a review and a review thread always stay. */
+export function withoutQuiet(reader: GitHubReader, texts: string[]): GitHubReader {
+  const isQuiet = (comment: Comment) => comment.bot && comment.kind === "issue" && texts.some((text) => comment.body.includes(text));
+  return {
+    snapshot(pr) {
+      const snapshot = reader.snapshot(pr);
+      return { ...snapshot, comments: snapshot.comments.filter((comment) => !isQuiet(comment)) };
+    },
+  };
+}
+
 export interface Clock {
   now: () => number;
   sleep: (ms: number) => void;

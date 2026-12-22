@@ -94,6 +94,15 @@ test("camp.autoFixRounds is kept", () => {
   expect(loadConfig(repoWithConfig('{"camp":{"autoFixRounds":3}}')).camp).toEqual({ autoFixRounds: 3 });
 });
 
+test("camp.quietComments is kept, empty included, next to autoFixRounds", () => {
+  expect(loadConfig(repoWithConfig('{"camp":{"autoFixRounds":3,"quietComments":["<!-- ci-results -->"]}}')).camp).toEqual({ autoFixRounds: 3, quietComments: ["<!-- ci-results -->"] });
+  expect(loadConfig(repoWithConfig('{"camp":{"quietComments":[]}}')).camp).toEqual({ quietComments: [] });
+});
+
+test.each(['{"camp":{"quietComments":"ci"}}', '{"camp":{"quietComments":[7]}}', '{"camp":{"quietComments":["ci",""]}}', '{"camp":{"quietComments":[" "]}}'])("camp config %s is a ConfigError", (content) => {
+  expect(() => loadConfig(repoWithConfig(content))).toThrow("camp.quietComments must be an array of non-empty strings");
+});
+
 test.each(['{"camp":[]}', '{"camp":{"autoFixRounds":0}}', '{"camp":{"autoFixRounds":-1}}', '{"camp":{"autoFixRounds":1.5}}', '{"camp":{"autoFixRounds":"2"}}'])(
   "camp config %s is a ConfigError",
   (content) => {

@@ -92,6 +92,13 @@ By phase. The budget is `autoFixRounds` rounds that fixed something (`.fbs/confi
 7. **Resolve** each thread you fixed, declined or recorded as a follow-up with `fbs pr resolve <slug> --thread <PRRT_… id>`; leave threads waiting on the user open.
 8. **Record** the round: `fbs camp round <slug> --in <n> --fixed <n> --declined <n> --followups <n> --asked <n> --note '<each finding in a few words, with our call>'` (in a stack, `--unit <unit slug>`; the note never names the land command, which the guard denies). It prints how the next round with findings is handled: `continue`, `checkpoint` or `blockers-only`.
 
+**Status comments.** Some bots comment only to show a status (an issue link-back, CI or deploy results), and each one costs a round with nothing to act on. When a round held one (in the report, `bot: true` with an `issue:` key; the setting reaches no other comment), run `fbs config show`:
+
+- **`camp.quietComments` unset:** in the round's report, name those comments and ask once whether the watcher should skip them from now on, in every repo of this owner, recommending yes; don't wait for the answer to start the watcher again. Yes: `fbs config set camp.quietComments '["<text>", …]' --owner` (a commit in the repo would make the stamp stale), each text one that every version of that comment holds and no other comment does: its hidden marker (`<!-- ci-results -->`) when it has one, else its heading. No: save `'[]'` the same way, so it isn't asked again.
+- **Set:** name a new one in the report in one line; add it, with the texts already there, only when the user says so, where the list already is: when the repo's `.fbs/config.json` itself has `camp.quietComments`, set it there as part of the next fix round, committed with it and not before; otherwise with `--owner`. Then check that `fbs config show` prints the new list.
+
+Never propose a reviewer's comment, or one whose failure isn't also a check on the PR: the watcher would miss it. The running watcher keeps the list it started with; the next one takes the new list.
+
 ## 6. Follow-ups at the finish
 
 When the PR is green or approved (exit 0, 8 or 9) and `fbs camp show <slug>` lists `openFollowups`, propose them once, never per round: group small related ones into one, then show the list (each group's title, the findings it holds, why it's out of scope). With a tracker (`fbs tracker show` names one), propose each group as one issue with no parent, through its adapter (`<plugin root>/skills/tracker/<kind>.md`); with none, the list is the outcome. Ask the user once which to create and create only what they approve. Record each follow-up's outcome: `fbs camp followup <slug> --filed <n> --link <url>`, or `--declined <n>` for one the user turned down.

@@ -14,6 +14,9 @@
 **Stages**
 
 - camp-pr keeps fbs's own watcher and never offers the desktop app's Auto-fix in its place: Auto-fix wakes on every bot comment and never when the PR turns green.
+- `camp.quietComments`: texts that mark a bot's PR comment as status only (an issue link-back, CI or deploy results). The PR watcher skips those, never a person's comment or a review. camp-pr asks once when such a comment shows up.
+- The implementers keep commit messages within commitlint's 100 characters a line, so open-pr has nothing to reword.
+- gulag reads a long panel result from the run's output file instead of the cut-short notification.
 
 ## 0.6.0
 

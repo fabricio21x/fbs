@@ -66,6 +66,7 @@ On a rerun, add `"previous": "<the previous Gulag outcome>\n\nWhat changed: <wha
   - `verdict`: the judge's `decisions`, `changes`, `summary` and `uniform`, or `null` when the judge failed or never ran;
   - `missing`: the short names of the seats that returned nothing.
 - The run is in the background and you are notified when it completes. Wait for that notification: don't poll, and don't read the run's transcript or journal files. Until it arrives, say only that the panel is running.
+- The notification cuts a long result short. Then take it from the output file the notification names, never from the cut text: one JSON object, with the three fields under `result`. Print them in parts that fit one tool result (`jq '.result.verdict, .result.missing' <file>`, then `jq '.result.findings[0]' <file>` and so on).
 - Only a failure to **start** the workflow (the tool is unavailable or denied, or both the name and the script path are rejected) sends you to the fallback in section 4. A run that started and then failed doesn't: report `**Panel:** workflow fbs:panel, failed: <error>`, offer to run the panel again, and stop.
 
 ## 4. Fallback: parallel agents
