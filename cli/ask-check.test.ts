@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { askCheck, contextNeed, messageHasText } from "./ask-check";
@@ -101,7 +101,37 @@ describe("askCheck", () => {
   test("allows what it can't read", () => {
     expect(askCheck("garbage")).toBeNull();
     expect(askCheck(JSON.stringify({ tool_name: "AskUserQuestion", tool_use_id: "t1", transcript_path: "/nonexistent/t.jsonl", tool_input: question("Confirm") }))).toBeNull();
-    expect(askCheck(hookInput(thinking("m1"), question("Confirm")))).toBeNull();
+    expect(askCheck(hookInput(thinking("m1"), question("Confirm")), () => {})).toBeNull();
+  });
+
+  // Claude Code writes the transcript about 100 ms behind, so the hook often starts before the call is in it.
+  const lateTranscript = (late: string[]) => {
+    const input = hookInput(result("t0") + "\n", question("Confirm"));
+    let polls = 0;
+    return askCheck(input, () => {
+      if (++polls === 2) appendFileSync(JSON.parse(input).transcript_path, late.join("\n"));
+    });
+  };
+
+  test("waits for a message the transcript doesn't hold yet, then denies it when it has no text", () => {
+    expect(lateTranscript([thinking("m1"), call("m1", "t1")])).toContain("wrote nothing in the chat");
+  });
+
+  test("waits for a message the transcript doesn't hold yet, then allows it when it has text", () => {
+    expect(lateTranscript([text("m1", "**Decisions:** …"), call("m1", "t1")])).toBeNull();
+  });
+
+  test("gives up waiting well within the hook's timeout", () => {
+    let waited = 0;
+    expect(askCheck(hookInput(thinking("m1"), question("Confirm")), (ms) => { waited += ms; })).toBeNull();
+    expect(waited).toBeGreaterThanOrEqual(1000);
+    expect(waited).toBeLessThanOrEqual(5000);
+  });
+
+  test("never waits on a question that stands on its own", () => {
+    let waited = 0;
+    expect(askCheck(hookInput(thinking("m1"), question("Shape")), (ms) => { waited += ms; })).toBeNull();
+    expect(waited).toBe(0);
   });
 });
 

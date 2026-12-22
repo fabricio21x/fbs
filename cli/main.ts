@@ -1051,7 +1051,7 @@ function runAskCheck(args: string[], io: Io, deps: PrDeps): number {
   try {
     raw = deps.stdin();
   } catch {}
-  const reason = askCheck(raw);
+  const reason = askCheck(raw, deps.sleep);
   if (reason === null) return 0;
   io.err(`blocked by fbs: ${reason}`);
   return 2;
